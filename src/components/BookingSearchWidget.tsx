@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { LOCATIONS } from '@/lib/data';
 import { VehicleType } from '@/types';
-import { Car, Truck, Anchor, Calendar, MapPin, ChevronRight, CheckCircle2 } from 'lucide-react';
+import { Car, Truck, Anchor, Calendar, MapPin, ChevronDown, Check } from 'lucide-react';
 
 interface SearchWidgetProps {
   onSearch?: (filters: {
@@ -19,7 +19,7 @@ interface SearchWidgetProps {
 export default function BookingSearchWidget({ onSearch }: SearchWidgetProps) {
   const today = new Date();
   const defaultStart = new Date(today.getTime() + 2 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
-  const defaultEnd = new Date(today.getTime() + 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+  const defaultEnd = new Date(today.getTime() + 9 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
 
   const [activeType, setActiveType] = useState<VehicleType>('car');
   const [pickupLocation, setPickupLocation] = useState('malaga-airport');
@@ -29,11 +29,13 @@ export default function BookingSearchWidget({ onSearch }: SearchWidgetProps) {
   const [endDate, setEndDate] = useState(defaultEnd);
   const [pickupTime, setPickupTime] = useState('10:00');
   const [dropoffTime, setDropoffTime] = useState('10:00');
-  const [withSkipper, setWithSkipper] = useState(false);
 
-  const startTimestamp = new Date(`${startDate}T${pickupTime}`).getTime();
-  const endTimestamp = new Date(`${endDate}T${dropoffTime}`).getTime();
-  const calculatedDays = Math.max(1, Math.ceil((endTimestamp - startTimestamp) / (1000 * 60 * 60 * 24)));
+  // Format date DD.MM.YYYY
+  const formatDateDisplay = (dateStr: string) => {
+    if (!dateStr) return '';
+    const [y, m, d] = dateStr.split('-');
+    return `${d}.${m}.${y}`;
+  };
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -44,7 +46,6 @@ export default function BookingSearchWidget({ onSearch }: SearchWidgetProps) {
         dropoffLocation: sameLocation ? pickupLocation : dropoffLocation,
         startDate,
         endDate,
-        withSkipper,
       });
     }
 
@@ -55,41 +56,44 @@ export default function BookingSearchWidget({ onSearch }: SearchWidgetProps) {
   };
 
   return (
-    <div className="w-full max-w-6xl mx-auto bg-white rounded-3xl shadow-xl border border-slate-200/90 overflow-hidden">
-      {/* Top Tabs - Fond clair avec ton Orange Costa Prime */}
-      <div className="grid grid-cols-3 bg-slate-100/80 p-2 gap-2 border-b border-slate-200/80">
+    <div className="w-full max-w-6xl mx-auto bg-white rounded-2xl sm:rounded-3xl shadow-xl shadow-slate-200/60 border border-slate-100 p-5 sm:p-7 transition-all">
+      {/* 1. TABS (Exact Solo Rent a Car layout: TURISMOS, INDUSTRIALES, BARCOS with red/orange accent) */}
+      <div className="flex items-center gap-6 sm:gap-10 border-b border-slate-100 pb-3 mb-5 overflow-x-auto no-scrollbar">
+        {/* Tab: Turismos */}
         <button
           type="button"
           onClick={() => {
             setActiveType('car');
             if (pickupLocation === 'puerto-marina') setPickupLocation('malaga-airport');
           }}
-          className={`flex items-center justify-center gap-2.5 py-3.5 px-4 rounded-2xl font-bold text-sm transition-all ${
+          className={`flex items-center gap-2.5 pb-2 text-xs sm:text-sm font-black tracking-wider uppercase transition-all border-b-2 -mb-[14px] cursor-pointer ${
             activeType === 'car'
-              ? 'bg-prime-500 text-white shadow-md shadow-prime-500/25 font-black'
-              : 'text-slate-700 hover:text-slate-900 hover:bg-white/80'
+              ? 'border-prime-500 text-prime-600'
+              : 'border-transparent text-slate-500 hover:text-slate-800'
           }`}
         >
-          <Car className="w-5 h-5" />
-          <span>Voitures & SUV</span>
+          <Car className="w-4 h-4" />
+          <span>TURISMOS</span>
         </button>
 
+        {/* Tab: Industriales */}
         <button
           type="button"
           onClick={() => {
             setActiveType('van');
             if (pickupLocation === 'puerto-marina') setPickupLocation('malaga-airport');
           }}
-          className={`flex items-center justify-center gap-2.5 py-3.5 px-4 rounded-2xl font-bold text-sm transition-all ${
+          className={`flex items-center gap-2.5 pb-2 text-xs sm:text-sm font-black tracking-wider uppercase transition-all border-b-2 -mb-[14px] cursor-pointer ${
             activeType === 'van'
-              ? 'bg-prime-500 text-white shadow-md shadow-prime-500/25 font-black'
-              : 'text-slate-700 hover:text-slate-900 hover:bg-white/80'
+              ? 'border-prime-500 text-prime-600'
+              : 'border-transparent text-slate-500 hover:text-slate-800'
           }`}
         >
-          <Truck className="w-5 h-5" />
-          <span>Utilitaires & 9 Places</span>
+          <Truck className="w-4 h-4" />
+          <span>INDUSTRIALES</span>
         </button>
 
+        {/* Tab: Barcos */}
         <button
           type="button"
           onClick={() => {
@@ -97,34 +101,33 @@ export default function BookingSearchWidget({ onSearch }: SearchWidgetProps) {
             setPickupLocation('puerto-marina');
             setDropoffLocation('puerto-marina');
           }}
-          className={`flex items-center justify-center gap-2.5 py-3.5 px-4 rounded-2xl font-bold text-sm transition-all ${
+          className={`flex items-center gap-2.5 pb-2 text-xs sm:text-sm font-black tracking-wider uppercase transition-all border-b-2 -mb-[14px] cursor-pointer ${
             activeType === 'boat'
-              ? 'bg-prime-500 text-white shadow-md shadow-prime-500/25 font-black'
-              : 'text-slate-700 hover:text-slate-900 hover:bg-white/80'
+              ? 'border-prime-500 text-prime-600'
+              : 'border-transparent text-slate-500 hover:text-slate-800'
           }`}
         >
-          <Anchor className="w-5 h-5" />
-          <span>Location Bateaux</span>
-          <span className="hidden sm:inline-block bg-white/20 text-[10px] px-1.5 py-0.5 rounded font-bold uppercase">
-            Marina
+          <Anchor className="w-4 h-4" />
+          <span>BARCOS PUERTO MARINA</span>
+          <span className="bg-prime-50 text-prime-600 text-[10px] font-black px-1.5 py-0.5 rounded-full border border-prime-200">
+            new
           </span>
         </button>
       </div>
 
-      {/* Form Content */}
-      <form onSubmit={handleSearch} className="p-6 md:p-8 space-y-6">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-          {/* Pickup Location */}
-          <div className="space-y-1.5">
-            <label className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-600">
-              <MapPin className="w-3.5 h-3.5 text-prime-500" />
-              Lieu de Prise en Charge
+      {/* 2. FORM ROW (Lugar, Recogida, Devolución, Botón Mostrar ofertas) */}
+      <form onSubmit={handleSearch} className="space-y-4">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+          {/* Col 1: Lugar de recogida/devolución */}
+          <div className="md:col-span-4 space-y-1">
+            <label className="text-[11px] sm:text-xs font-semibold text-slate-400 block">
+              Lugar de recogida/devolución
             </label>
             <div className="relative">
               <select
                 value={pickupLocation}
                 onChange={(e) => setPickupLocation(e.target.value)}
-                className="w-full bg-slate-50 border border-slate-200 text-slate-900 rounded-xl px-3.5 py-3 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-prime-500 focus:bg-white transition-all appearance-none cursor-pointer"
+                className="w-full bg-slate-50/80 hover:bg-slate-100/70 border border-slate-200/80 text-slate-900 rounded-xl px-3.5 py-3 text-sm font-extrabold focus:outline-none focus:ring-2 focus:ring-prime-500 focus:bg-white transition-all appearance-none cursor-pointer pr-10"
               >
                 {LOCATIONS.filter((l) => (activeType === 'boat' ? l.type === 'port' : true)).map((loc) => (
                   <option key={loc.id} value={loc.id}>
@@ -132,77 +135,27 @@ export default function BookingSearchWidget({ onSearch }: SearchWidgetProps) {
                   </option>
                 ))}
               </select>
-              <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-slate-400">
-                <ChevronRight className="w-4 h-4 rotate-90" />
-              </div>
-            </div>
-            {pickupLocation === 'malaga-airport' && (
-              <span className="text-[11px] font-semibold text-emerald-600 flex items-center gap-1">
-                <CheckCircle2 className="w-3 h-3" /> Livraison VIP gratuite au terminal
-              </span>
-            )}
-          </div>
-
-          {/* Dropoff Location */}
-          <div className="space-y-1.5">
-            <div className="flex justify-between items-center">
-              <label className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-600">
-                <MapPin className="w-3.5 h-3.5 text-slate-400" />
-                Lieu de Restitution
-              </label>
-              {activeType !== 'boat' && (
-                <label className="text-[11px] text-slate-500 cursor-pointer flex items-center gap-1">
-                  <input
-                    type="checkbox"
-                    checked={sameLocation}
-                    onChange={(e) => setSameLocation(e.target.checked)}
-                    className="rounded text-prime-500 focus:ring-prime-500"
-                  />
-                  <span>Même lieu</span>
-                </label>
-              )}
-            </div>
-            <div className="relative">
-              <select
-                disabled={sameLocation && activeType !== 'boat'}
-                value={sameLocation ? pickupLocation : dropoffLocation}
-                onChange={(e) => setDropoffLocation(e.target.value)}
-                className={`w-full border rounded-xl px-3.5 py-3 text-sm font-semibold transition-all appearance-none ${
-                  sameLocation && activeType !== 'boat'
-                    ? 'bg-slate-100/70 border-slate-200 text-slate-400 cursor-not-allowed'
-                    : 'bg-slate-50 border-slate-200 text-slate-900 focus:outline-none focus:ring-2 focus:ring-prime-500 focus:bg-white cursor-pointer'
-                }`}
-              >
-                {LOCATIONS.filter((l) => (activeType === 'boat' ? l.type === 'port' : true)).map((loc) => (
-                  <option key={loc.id} value={loc.id}>
-                    {loc.name}
-                  </option>
-                ))}
-              </select>
-              <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-slate-400">
-                <ChevronRight className="w-4 h-4 rotate-90" />
-              </div>
+              <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
             </div>
           </div>
 
-          {/* Pickup Date & Time */}
-          <div className="space-y-1.5">
-            <label className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-600">
-              <Calendar className="w-3.5 h-3.5 text-prime-500" />
-              Départ (Date & Heure)
+          {/* Col 2: Fecha/hora de recogida */}
+          <div className="md:col-span-3 space-y-1">
+            <label className="text-[11px] sm:text-xs font-semibold text-slate-400 block">
+              Fecha/hora de recogida
             </label>
-            <div className="grid grid-cols-3 gap-1.5">
+            <div className="flex items-center gap-1.5 bg-slate-50/80 hover:bg-slate-100/70 border border-slate-200/80 rounded-xl px-3 py-1.5 focus-within:ring-2 focus-within:ring-prime-500 focus-within:bg-white transition-all">
               <input
                 type="date"
                 value={startDate}
                 min={new Date().toISOString().split('T')[0]}
                 onChange={(e) => setStartDate(e.target.value)}
-                className="col-span-2 bg-slate-50 border border-slate-200 text-slate-900 rounded-xl px-3 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-prime-500 focus:bg-white transition-all cursor-pointer"
+                className="bg-transparent text-slate-900 font-extrabold text-sm focus:outline-none cursor-pointer w-full py-1.5"
               />
               <select
                 value={pickupTime}
                 onChange={(e) => setPickupTime(e.target.value)}
-                className="bg-slate-50 border border-slate-200 text-slate-900 rounded-xl px-2 py-2.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-prime-500 cursor-pointer"
+                className="bg-transparent text-slate-700 font-bold text-xs focus:outline-none cursor-pointer py-1.5 border-l border-slate-200 pl-2"
               >
                 {['08:00', '09:00', '10:00', '11:00', '12:00', '14:00', '16:00', '18:00', '20:00', '22:00'].map(
                   (t) => (
@@ -215,29 +168,23 @@ export default function BookingSearchWidget({ onSearch }: SearchWidgetProps) {
             </div>
           </div>
 
-          {/* Dropoff Date & Time */}
-          <div className="space-y-1.5">
-            <div className="flex justify-between items-center">
-              <label className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-600">
-                <Calendar className="w-3.5 h-3.5 text-prime-500" />
-                Retour (Date & Heure)
-              </label>
-              <span className="text-[11px] font-bold text-prime-700 bg-prime-100 px-2 py-0.5 rounded-full">
-                {calculatedDays} {calculatedDays > 1 ? 'Jours' : 'Jour'}
-              </span>
-            </div>
-            <div className="grid grid-cols-3 gap-1.5">
+          {/* Col 3: Fecha/hora de devolución */}
+          <div className="md:col-span-3 space-y-1">
+            <label className="text-[11px] sm:text-xs font-semibold text-slate-400 block">
+              Fecha/hora de devolución
+            </label>
+            <div className="flex items-center gap-1.5 bg-slate-50/80 hover:bg-slate-100/70 border border-slate-200/80 rounded-xl px-3 py-1.5 focus-within:ring-2 focus-within:ring-prime-500 focus-within:bg-white transition-all">
               <input
                 type="date"
                 value={endDate}
                 min={startDate}
                 onChange={(e) => setEndDate(e.target.value)}
-                className="col-span-2 bg-slate-50 border border-slate-200 text-slate-900 rounded-xl px-3 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-prime-500 focus:bg-white transition-all cursor-pointer"
+                className="bg-transparent text-slate-900 font-extrabold text-sm focus:outline-none cursor-pointer w-full py-1.5"
               />
               <select
                 value={dropoffTime}
                 onChange={(e) => setDropoffTime(e.target.value)}
-                className="bg-slate-50 border border-slate-200 text-slate-900 rounded-xl px-2 py-2.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-prime-500 cursor-pointer"
+                className="bg-transparent text-slate-700 font-bold text-xs focus:outline-none cursor-pointer py-1.5 border-l border-slate-200 pl-2"
               >
                 {['08:00', '09:00', '10:00', '11:00', '12:00', '14:00', '16:00', '18:00', '20:00', '22:00'].map(
                   (t) => (
@@ -249,56 +196,59 @@ export default function BookingSearchWidget({ onSearch }: SearchWidgetProps) {
               </select>
             </div>
           </div>
+
+          {/* Col 4: Botón Mostrar ofertas */}
+          <div className="md:col-span-2">
+            <button
+              type="submit"
+              className="w-full h-[46px] flex items-center justify-center bg-prime-500 hover:bg-prime-600 active:scale-[0.98] text-white font-extrabold text-sm tracking-wide rounded-xl shadow-md shadow-prime-500/25 transition-all cursor-pointer"
+            >
+              Mostrar ofertas
+            </button>
+          </div>
         </div>
 
-        {/* Option Skipper Bateaux */}
-        {activeType === 'boat' && (
-          <div className="bg-prime-50 border border-prime-200 rounded-2xl p-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-            <div className="flex items-center gap-3">
-              <div className="p-2 bg-prime-500 text-white rounded-xl">
-                <Anchor className="w-5 h-5" />
-              </div>
-              <div>
-                <h4 className="text-sm font-bold text-slate-900">Option Skipper Professionnel (Capitaine)</h4>
-                <p className="text-xs text-slate-600">
-                  Idéal si vous n'avez pas de permis bateau ou souhaitez simplement profiter de la mer en toute détente.
-                </p>
-              </div>
-            </div>
-            <label className="flex items-center gap-2 cursor-pointer font-bold text-sm text-slate-800 bg-white px-4 py-2 rounded-xl border border-slate-200 shadow-sm">
-              <input
-                type="checkbox"
-                checked={withSkipper}
-                onChange={(e) => setWithSkipper(e.target.checked)}
-                className="w-4 h-4 text-prime-500 rounded focus:ring-prime-500"
-              />
-              <span>Ajouter un Skipper (+150€/j)</span>
+        {/* 3. SUB-ROW: Checkbox "Devolución en la misma oficina" */}
+        <div className="flex flex-wrap items-center justify-between pt-1 text-xs">
+          <label className="inline-flex items-center gap-2 cursor-pointer select-none text-slate-700 hover:text-slate-900 font-medium">
+            <input
+              type="checkbox"
+              checked={sameLocation}
+              onChange={(e) => setSameLocation(e.target.checked)}
+              className="w-4 h-4 rounded text-prime-500 focus:ring-prime-500 border-slate-300 accent-prime-500 cursor-pointer"
+            />
+            <span>Devolución en la misma oficina</span>
+          </label>
+
+          {pickupLocation === 'malaga-airport' && (
+            <span className="text-[11px] font-bold text-emerald-600 flex items-center gap-1">
+              ✓ Entrega directa VIP en la terminal del aeropuerto sin colas
+            </span>
+          )}
+        </div>
+
+        {/* Dropoff location selector if unchecked */}
+        {!sameLocation && activeType !== 'boat' && (
+          <div className="pt-2 animate-fadeIn">
+            <label className="text-[11px] font-semibold text-slate-500 block mb-1">
+              Lugar de devolución diferente
             </label>
+            <div className="relative max-w-md">
+              <select
+                value={dropoffLocation}
+                onChange={(e) => setDropoffLocation(e.target.value)}
+                className="w-full bg-slate-50 border border-slate-200 text-slate-900 rounded-xl px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-prime-500 cursor-pointer appearance-none pr-10"
+              >
+                {LOCATIONS.filter((l) => l.type !== 'port').map((loc) => (
+                  <option key={loc.id} value={loc.id}>
+                    {loc.name}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+            </div>
           </div>
         )}
-
-        {/* Submit Bar */}
-        <div className="flex flex-col sm:flex-row justify-between items-center gap-4 pt-2 border-t border-slate-100">
-          <div className="flex items-center gap-4 text-xs text-slate-600 font-medium">
-            <span className="flex items-center gap-1">
-              <CheckCircle2 className="w-4 h-4 text-emerald-500" /> Annulation flexible
-            </span>
-            <span className="flex items-center gap-1">
-              <CheckCircle2 className="w-4 h-4 text-emerald-500" /> Zéro frais cachés
-            </span>
-            <span className="flex items-center gap-1">
-              <CheckCircle2 className="w-4 h-4 text-emerald-500" /> Kilométrage illimité
-            </span>
-          </div>
-
-          <button
-            type="submit"
-            className="w-full sm:w-auto flex items-center justify-center gap-2 bg-prime-500 hover:bg-prime-600 text-white px-8 py-4 rounded-2xl font-black text-sm tracking-wide uppercase transition-all shadow-lg shadow-prime-500/25 active:scale-95 group"
-          >
-            <span>Buscar Disponibilidad</span>
-            <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-          </button>
-        </div>
       </form>
     </div>
   );

@@ -1,4 +1,5 @@
 import React from 'react';
+import Image from 'next/image';
 import Header from '@/components/Header';
 import BookingSearchWidget from '@/components/BookingSearchWidget';
 import FleetSection from '@/components/FleetSection';
@@ -6,7 +7,6 @@ import BoatExperienceSection from '@/components/BoatExperienceSection';
 import WhyUsSection from '@/components/WhyUsSection';
 import Footer from '@/components/Footer';
 import { getAllVehicles } from '@/lib/storage';
-import { Plane, Shield, Clock, Star } from 'lucide-react';
 
 export const dynamic = 'force-dynamic';
 
@@ -15,66 +15,77 @@ export default function HomePage() {
 
   return (
     <div className="flex flex-col min-h-screen bg-white">
+      {/* 1. MINIMALIST HEADER (Burger 2-bars gauche, Logo centre, Soporte & Entrar droite) */}
       <Header />
 
-      {/* HERO SECTION - Style Solo Rent a Car épuré et lumineux (100% Fond Clair, Tons Costa Prime Cars) */}
-      <section id="search" className="relative pt-10 pb-16 md:pt-14 md:pb-20 bg-gradient-to-b from-slate-50 via-white to-slate-50 border-b border-slate-200/80">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          {/* Hero Catchphrase */}
-          <div className="text-center max-w-4xl mx-auto mb-8 space-y-3">
-            <div className="inline-flex items-center gap-2 bg-prime-50 border border-prime-200 text-prime-800 text-xs font-black uppercase tracking-widest px-4 py-1.5 rounded-full shadow-sm">
-              <span className="w-2 h-2 rounded-full bg-prime-500 animate-pulse" />
-              <span>Location de Voitures, Utilitaires & Bateaux • Costa del Sol</span>
+      {/* 2. HERO SECTION (Exactement la même énergie épurée et minimaliste que Solo Rent a Car) */}
+      <section className="relative pt-8 pb-12 sm:pt-12 sm:pb-16 bg-white overflow-hidden">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          {/* Grille 2 Colonnes : Titre & Puces à gauche, Véhicule studio détouré à droite */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center mb-8 sm:mb-12">
+            {/* Colonne Gauche : Titre minimaliste percutant + Barre orange + 3 puces */}
+            <div className="lg:col-span-6 space-y-4">
+              <h1 className="text-4xl sm:text-5xl lg:text-[3.6rem] font-black tracking-tight text-slate-900 leading-[1.08]">
+                Alquiler de<br />
+                coches<br />
+                Málaga | Marbella<br />
+                | Benalmádena
+              </h1>
+
+              {/* Ligne d'accentuation Orange Costa Prime */}
+              <div className="w-16 sm:w-20 h-1.5 bg-prime-500 rounded-full mt-4 mb-6" />
+
+              {/* 3 Puces épurées avec point • */}
+              <ul className="space-y-2.5 text-sm sm:text-base font-semibold text-slate-700">
+                <li className="flex items-center gap-2">
+                  <span className="text-slate-400 font-bold">•</span>
+                  <span>Seguro a todo riesgo sin franquicia</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <span className="text-slate-400 font-bold">•</span>
+                  <span>Kilometraje ilimitado</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <span className="text-slate-400 font-bold">•</span>
+                  <span>Aceptamos tarjetas de débito</span>
+                </li>
+              </ul>
             </div>
 
-            <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-tight text-slate-900">
-              Alquiler de Coches & Barcos en{' '}
-              <span className="text-prime-500 underline decoration-prime-500/30 underline-offset-8">
-                Málaga & Benalmádena
-              </span>
-            </h1>
-
-            <p className="text-sm sm:text-base text-slate-600 max-w-2xl mx-auto font-medium leading-relaxed">
-              Entrega VIP personalizada en la Terminal del Aeropuerto de Málaga (AGP). Vehículos nuevos, furgonetas y barcos en Puerto Marina.
-            </p>
-
-            {/* Reassurance Badges */}
-            <div className="flex flex-wrap justify-center items-center gap-6 pt-2 text-xs font-bold text-slate-600">
-              <div className="flex items-center gap-1.5">
-                <Plane className="w-4 h-4 text-prime-500" />
-                <span>Entrega VIP en Terminal</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <Shield className="w-4 h-4 text-emerald-600" />
-                <span>Seguro a Todo Riesgo Disponible</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <Clock className="w-4 h-4 text-prime-500" />
-                <span>Atención al Cliente 24/7</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <Star className="w-4 h-4 text-amber-500 fill-amber-500" />
-                <span>4.9/5 Opiniones Clientes</span>
+            {/* Colonne Droite : Conteneur arrondi clair avec voiture studio détourée (Exact photo Solo) */}
+            <div className="lg:col-span-6 relative flex items-center justify-center">
+              <div className="w-full bg-[#f8f9fa] border border-slate-100 rounded-3xl sm:rounded-[2.5rem] p-4 sm:p-8 flex items-center justify-center relative min-h-[260px] sm:min-h-[340px]">
+                <div className="relative w-full max-w-[540px] aspect-[16/9]">
+                  <Image
+                    src="/assets/hero_car_orange.png"
+                    alt="Audi Q3 Costa Prime Cars - Alquiler de coches Málaga"
+                    fill
+                    sizes="(max-width: 768px) 100vw, 540px"
+                    priority
+                    className="object-contain drop-shadow-lg"
+                  />
+                </div>
               </div>
             </div>
           </div>
 
-          {/* Search Booking Engine Widget */}
-          <div className="pt-2">
+          {/* Moteur de Recherche / Widget Flottant (TURISMOS, INDUSTRIALES, BARCOS) */}
+          <div className="relative z-20">
             <BookingSearchWidget />
           </div>
         </div>
       </section>
 
-      {/* FLEET LISTING SECTION (Exact Solo Rent a Car layout with Costa Prime Cars colors) */}
+      {/* 3. LISTING DU PARC AUTO & BATEAUX (Horizontal Cards Solo Rent a Car avec toggle -15%) */}
       <FleetSection initialVehicles={vehicles} />
 
-      {/* BOAT EXPERIENCE SECTION (Fond Clair, Puerto Marina) */}
+      {/* 4. EXPÉRIENCE BATEAUX & YACHTS PUERTO MARINA */}
       <BoatExperienceSection />
 
-      {/* WHY US SECTION */}
+      {/* 5. POURQUOI COSTA PRIME CARS */}
       <WhyUsSection />
 
+      {/* 6. PIED DE PAGE */}
       <Footer />
     </div>
   );
