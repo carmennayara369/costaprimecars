@@ -1,9 +1,19 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import { Vehicle } from '@/types';
-import { Users, Briefcase, Fuel, Cog, Wind, Check, Anchor, Gauge, Shield, ArrowRight } from 'lucide-react';
+import {
+  Users,
+  Briefcase,
+  Wind,
+  Check,
+  ChevronRight,
+  Anchor,
+  Gauge,
+  Shield,
+  Layers,
+} from 'lucide-react';
 
 interface VehicleCardProps {
   vehicle: Vehicle;
@@ -16,172 +26,190 @@ interface VehicleCardProps {
 
 export default function VehicleCard({
   vehicle,
-  totalDays = 5,
+  totalDays = 2,
   pickupLocation = 'malaga-airport',
   dropoffLocation = 'malaga-airport',
   startDate,
   endDate,
 }: VehicleCardProps) {
-  const totalPrice = vehicle.pricePerDay * totalDays;
+  // Toggle switch Pago online -15% comme sur la capture Solo Rent a Car
+  const [onlineDiscountActive, setOnlineDiscountActive] = useState(true);
 
-  // Lien vers le checkout / booking
+  const basePricePerDay = vehicle.pricePerDay;
+  const effectivePricePerDay = onlineDiscountActive
+    ? Math.round(basePricePerDay * 0.85 * 100) / 100
+    : basePricePerDay;
+
+  const totalCalculated = Math.round(effectivePricePerDay * totalDays * 100) / 100;
+
+  const isBoat = vehicle.type === 'boat';
+  const isVan = vehicle.type === 'van';
+
   const queryParams = new URLSearchParams({
     days: totalDays.toString(),
     pickup: pickupLocation,
     dropoff: dropoffLocation,
+    discount: onlineDiscountActive ? '15' : '0',
     ...(startDate && { start: startDate }),
     ...(endDate && { end: endDate }),
   }).toString();
 
-  const isBoat = vehicle.type === 'boat';
-  const isAvailable = vehicle.status === 'available';
-
   return (
-    <div className="bg-white rounded-3xl border border-slate-200/80 shadow-md hover:shadow-xl hover:border-prime-400/80 transition-all duration-300 flex flex-col justify-between overflow-hidden group">
-      <div>
-        {/* Top Image & Badges */}
-        <div className="relative h-56 w-full bg-slate-100 overflow-hidden">
+    <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-md transition-all duration-200 p-5 sm:p-6 flex flex-col lg:flex-row items-center justify-between gap-6">
+      {/* 1. COLONNE GAUCHE : Visuel Voiture / Bateau détouré */}
+      <div className="w-full lg:w-3/12 flex flex-col items-center justify-center relative">
+        <div className="w-full max-w-[260px] h-40 sm:h-44 flex items-center justify-center relative group">
           <img
             src={vehicle.image}
             alt={vehicle.name}
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            className="max-h-full max-w-full object-contain filter drop-shadow-md group-hover:scale-105 transition-transform duration-300"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/20" />
+        </div>
+        {/* Ombre au sol réaliste */}
+        <div className="w-3/4 h-3 bg-black/10 rounded-full blur-sm -mt-2" />
+      </div>
 
-          {/* Badges */}
-          <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
-            <span className="bg-dark-900/90 backdrop-blur-md text-white text-[11px] font-bold px-3 py-1 rounded-full uppercase tracking-wider">
-              {vehicle.categoryLabel}
-            </span>
-            {isBoat && (
-              <span className="bg-cyan-600/90 backdrop-blur-md text-white text-[11px] font-bold px-2.5 py-1 rounded-full flex items-center gap-1">
-                <Anchor className="w-3 h-3" /> Bateau
-              </span>
-            )}
+      {/* 2. COLONNE CENTRALE : Titre, Icônes & Options Disponibles */}
+      <div className="w-full lg:w-5/12 flex flex-col justify-center space-y-3">
+        {/* Titre & Sous-titre */}
+        <div>
+          <h3 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight leading-none">
+            {vehicle.name}
+          </h3>
+          <span className="text-xs text-slate-400 font-medium tracking-wide mt-1 block">
+            o similar
+          </span>
+        </div>
+
+        {/* Ligne d'icônes techniques exactes (Style Solo Rent a Car) */}
+        <div className="flex items-center flex-wrap gap-4 text-xs font-semibold text-slate-700 py-1 border-y border-slate-100">
+          {/* Places */}
+          <div className="flex items-center gap-1.5" title="Passagers">
+            <Users className="w-4 h-4 text-slate-500 stroke-[2.2]" />
+            <span>{vehicle.seats}</span>
           </div>
 
-          <div className="absolute top-3 right-3">
-            <span
-              className={`text-[11px] font-bold px-2.5 py-1 rounded-full backdrop-blur-md ${
-                isAvailable
-                  ? 'bg-emerald-500/90 text-white'
-                  : 'bg-amber-500/90 text-white'
-              }`}
-            >
-              {isAvailable ? 'Disponible de suite' : 'Réservé'}
-            </span>
+          {/* Portes / Longueur si bateau */}
+          {isBoat ? (
+            <div className="flex items-center gap-1.5" title="Longueur">
+              <Anchor className="w-4 h-4 text-slate-500 stroke-[2.2]" />
+              <span>{vehicle.lengthMeters}m</span>
+            </div>
+          ) : (
+            <div className="flex items-center gap-1.5" title="Portes">
+              <Layers className="w-4 h-4 text-slate-500 stroke-[2.2]" />
+              <span>{vehicle.doors || 5}</span>
+            </div>
+          )}
+
+          {/* Bagages / Puissance */}
+          {isBoat ? (
+            <div className="flex items-center gap-1.5" title="Puissance">
+              <Gauge className="w-4 h-4 text-slate-500 stroke-[2.2]" />
+              <span>{vehicle.enginePowerHp} CV</span>
+            </div>
+          ) : (
+            <div className="flex items-center gap-1.5" title="Valises">
+              <Briefcase className="w-4 h-4 text-slate-500 stroke-[2.2]" />
+              <span>{vehicle.luggage || 2}</span>
+            </div>
+          )}
+
+          {/* Climatisation */}
+          <div className="flex items-center gap-1.5" title="Climatisation">
+            <Wind className="w-4 h-4 text-slate-500 stroke-[2.2]" />
+            <span>A/C</span>
           </div>
 
-          {/* Brand/Model watermark */}
-          <div className="absolute bottom-3 left-4 text-white">
-            <p className="text-xs uppercase font-bold tracking-wider text-prime-400">
-              {vehicle.brand}
-            </p>
-            <h3 className="text-xl font-black tracking-tight drop-shadow-sm">{vehicle.name}</h3>
+          {/* Transmission / Permis */}
+          <div className="flex items-center gap-1.5" title="Transmission">
+            <span className="capitalize font-bold text-slate-800">
+              {isBoat
+                ? vehicle.requiresLicense
+                  ? 'Permis requis'
+                  : 'Sans permis'
+                : vehicle.transmission === 'automatic'
+                ? 'Automático'
+                : 'Manual'}
+            </span>
           </div>
         </div>
 
-        {/* Specs Grid */}
-        <div className="p-5">
-          <div className="grid grid-cols-4 gap-2 py-3 border-b border-slate-100 text-slate-700 text-xs font-semibold">
-            {/* Seats */}
-            <div className="flex flex-col items-center justify-center p-2 rounded-xl bg-slate-50 text-center">
-              <Users className="w-4 h-4 text-slate-500 mb-1" />
-              <span>{vehicle.seats} {isBoat ? 'Passagers' : 'Places'}</span>
-            </div>
-
-            {/* Transmission or Length */}
-            <div className="flex flex-col items-center justify-center p-2 rounded-xl bg-slate-50 text-center">
-              {isBoat ? (
-                <>
-                  <Anchor className="w-4 h-4 text-slate-500 mb-1" />
-                  <span>{vehicle.lengthMeters}m long</span>
-                </>
-              ) : (
-                <>
-                  <Cog className="w-4 h-4 text-slate-500 mb-1" />
-                  <span className="capitalize">{vehicle.transmission === 'automatic' ? 'Auto' : 'Manuelle'}</span>
-                </>
-              )}
-            </div>
-
-            {/* Fuel or Power */}
-            <div className="flex flex-col items-center justify-center p-2 rounded-xl bg-slate-50 text-center">
-              {isBoat ? (
-                <>
-                  <Gauge className="w-4 h-4 text-slate-500 mb-1" />
-                  <span>{vehicle.enginePowerHp} CV</span>
-                </>
-              ) : (
-                <>
-                  <Fuel className="w-4 h-4 text-slate-500 mb-1" />
-                  <span className="capitalize">{vehicle.fuel}</span>
-                </>
-              )}
-            </div>
-
-            {/* Luggage or AC */}
-            <div className="flex flex-col items-center justify-center p-2 rounded-xl bg-slate-50 text-center">
-              {isBoat ? (
-                <>
-                  <Shield className="w-4 h-4 text-slate-500 mb-1" />
-                  <span>{vehicle.requiresLicense ? 'Permis requis' : 'Sans permis'}</span>
-                </>
-              ) : (
-                <>
-                  <Briefcase className="w-4 h-4 text-slate-500 mb-1" />
-                  <span>{vehicle.luggage} Valises</span>
-                </>
-              )}
-            </div>
-          </div>
-
-          {/* Key Advantages Checklist */}
-          <div className="mt-3 space-y-1.5 text-xs text-slate-600">
-            <div className="flex items-center gap-1.5">
-              <Check className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-              <span>Assurance tous risques incluse (franchise standard)</span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <Check className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-              <span>
-                {isBoat
-                  ? `Port d'attache : ${vehicle.portLocation || 'Puerto Marina Benalmádena'}`
-                  : 'Livraison VIP sans file d’attente à Malaga Aéroport'}
-              </span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <Check className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-              <span>Assistance routière & nautique francophone 24h/24</span>
-            </div>
-          </div>
+        {/* Opciones disponibles (Style Solo) */}
+        <div className="space-y-1 text-xs">
+          <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">
+            Opciones disponibles:
+          </span>
+          <ul className="space-y-1 text-slate-600">
+            {vehicle.features.slice(0, 4).map((feat, idx) => (
+              <li key={idx} className="flex items-center gap-2">
+                <span className="text-emerald-600">
+                  <Check className="w-3.5 h-3.5 stroke-[2.5]" />
+                </span>
+                <span>{feat}</span>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
 
-      {/* Pricing and Booking CTA */}
-      <div className="p-5 pt-0 bg-slate-50/70 border-t border-slate-100 mt-2 flex items-center justify-between">
-        <div>
-          <div className="flex items-baseline gap-1">
-            <span className="text-3xl font-black text-dark-900 tracking-tight">
-              {vehicle.pricePerDay}€
+      {/* 3. COLONNE DROITE : Tarifs, Toggle Switch & Bouton Continuar >> */}
+      <div className="w-full lg:w-4/12 flex flex-col justify-between self-stretch lg:border-l lg:border-slate-100 lg:pl-6 space-y-4">
+        {/* Tarifs (Por día & Por X días) */}
+        <div className="space-y-1">
+          <div className="flex items-baseline justify-between">
+            <span className="text-xs font-bold text-slate-800">Por día</span>
+            <span className="text-2xl font-black text-[#dc2626] tracking-tight">
+              {effectivePricePerDay.toFixed(2)}€
             </span>
-            <span className="text-xs text-slate-500 font-semibold">/ jour</span>
           </div>
-          <p className="text-[11px] text-slate-400 font-medium">
-            Total : <strong className="text-slate-700">{totalPrice}€</strong> ({totalDays} {totalDays > 1 ? 'jours' : 'jour'})
-          </p>
+
+          <div className="flex items-baseline justify-between text-xs text-slate-700 font-bold border-b border-slate-100 pb-2">
+            <span>Por {totalDays} {totalDays > 1 ? 'días' : 'día'}</span>
+            <span className="text-sm font-black text-slate-900">
+              {totalCalculated.toFixed(2)}€
+            </span>
+          </div>
         </div>
 
+        {/* Switch Pago Online -15% (Réplique exacte de Solo Rent a Car) */}
+        <div className="flex items-center justify-between py-1 px-1 text-xs">
+          <span className="font-bold text-slate-800">
+            Pago online <strong className="text-[#dc2626] font-black">-15%</strong>
+          </span>
+
+          <button
+            type="button"
+            onClick={() => setOnlineDiscountActive(!onlineDiscountActive)}
+            className={`w-14 h-7 rounded-full transition-colors relative flex items-center px-1 cursor-pointer ${
+              onlineDiscountActive ? 'bg-[#374151]' : 'bg-slate-300'
+            }`}
+          >
+            <span
+              className={`text-[9px] font-bold uppercase transition-opacity absolute ${
+                onlineDiscountActive ? 'left-2 text-white' : 'right-2 text-slate-600'
+              }`}
+            >
+              {onlineDiscountActive ? 'ON' : 'OFF'}
+            </span>
+            <div
+              className={`w-5 h-5 bg-white rounded-full shadow-md transform transition-transform ${
+                onlineDiscountActive ? 'translate-x-7' : 'translate-x-0'
+              }`}
+            />
+          </button>
+        </div>
+
+        {/* Bouton Continuar >> */}
         <Link
           href={`/book/${vehicle.id}?${queryParams}`}
-          className={`flex items-center gap-1.5 px-6 py-3 rounded-2xl font-black text-xs uppercase tracking-wider transition-all shadow-md active:scale-95 ${
-            isAvailable
-              ? 'bg-prime-500 hover:bg-prime-600 text-white shadow-prime-500/20'
-              : 'bg-slate-300 text-slate-500 pointer-events-none'
-          }`}
+          className="w-full flex items-center justify-between bg-[#e11d48] hover:bg-[#be123c] text-white px-6 py-3.5 rounded-xl font-black text-sm tracking-wide shadow-md hover:shadow-lg transition-all active:scale-98 group"
         >
-          <span>Réserver</span>
-          <ArrowRight className="w-4 h-4" />
+          <span>Continuar</span>
+          <div className="flex items-center text-white/90 group-hover:translate-x-1 transition-transform">
+            <ChevronRight className="w-5 h-5 -mr-2 stroke-[3]" />
+            <ChevronRight className="w-5 h-5 stroke-[3]" />
+          </div>
         </Link>
       </div>
     </div>
