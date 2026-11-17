@@ -3,7 +3,7 @@
 import React, { useState, useMemo } from 'react';
 import { Vehicle } from '@/types';
 import VehicleCard from './VehicleCard';
-import { SlidersHorizontal, ArrowUpDown } from 'lucide-react';
+import { SlidersHorizontal } from 'lucide-react';
 
 interface FleetSectionProps {
   initialVehicles: Vehicle[];
@@ -28,9 +28,9 @@ export default function FleetSection({ initialVehicles }: FleetSectionProps) {
   }, [initialVehicles, filterCategory, filterType]);
 
   return (
-    <section id="fleet-listing" className="py-12 bg-[#f8fafc]">
+    <section id="fleet-listing" className="py-12 bg-slate-50">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Top Header Filter Bar (Reproduction exacte de la capture Solo Rent a Car) */}
+        {/* Top Header Filter Bar (Reproduction exacte de la capture Solo Rent a Car avec tons Costa Prime) */}
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
           <div>
             <h2 className="text-2xl font-black text-slate-900 tracking-tight">
@@ -41,7 +41,7 @@ export default function FleetSection({ initialVehicles }: FleetSectionProps) {
             </p>
           </div>
 
-          {/* Boutons en haut à droite comme sur la capture */}
+          {/* Boutons de filtres aux tons Costa Prime Cars */}
           <div className="flex items-center gap-2 self-end sm:self-auto flex-wrap">
             {/* Bouton Todos */}
             <button
@@ -51,7 +51,7 @@ export default function FleetSection({ initialVehicles }: FleetSectionProps) {
               }}
               className={`px-5 py-2.5 rounded-xl text-xs font-bold transition-all border ${
                 filterCategory === 'all'
-                  ? 'border-[#e11d48] text-[#e11d48] bg-white shadow-sm'
+                  ? 'border-prime-500 text-prime-600 bg-white shadow-sm'
                   : 'border-slate-200 text-slate-700 bg-white hover:border-slate-300'
               }`}
             >
@@ -63,7 +63,7 @@ export default function FleetSection({ initialVehicles }: FleetSectionProps) {
               onClick={() => setFilterCategory('luxury')}
               className={`px-5 py-2.5 rounded-xl text-xs font-bold transition-all border ${
                 filterCategory === 'luxury'
-                  ? 'border-[#e11d48] text-[#e11d48] bg-white shadow-sm'
+                  ? 'border-prime-500 text-prime-600 bg-white shadow-sm'
                   : 'border-slate-200 text-slate-700 bg-white hover:border-slate-300'
               }`}
             >
@@ -75,7 +75,7 @@ export default function FleetSection({ initialVehicles }: FleetSectionProps) {
               onClick={() => setFilterCategory('suv')}
               className={`px-5 py-2.5 rounded-xl text-xs font-bold transition-all border ${
                 filterCategory === 'suv'
-                  ? 'border-[#e11d48] text-[#e11d48] bg-white shadow-sm'
+                  ? 'border-prime-500 text-prime-600 bg-white shadow-sm'
                   : 'border-slate-200 text-slate-700 bg-white hover:border-slate-300'
               }`}
             >
@@ -87,19 +87,19 @@ export default function FleetSection({ initialVehicles }: FleetSectionProps) {
               onClick={() => setFilterCategory('vans')}
               className={`px-5 py-2.5 rounded-xl text-xs font-bold transition-all border ${
                 filterCategory === 'vans'
-                  ? 'border-[#e11d48] text-[#e11d48] bg-white shadow-sm'
+                  ? 'border-prime-500 text-prime-600 bg-white shadow-sm'
                   : 'border-slate-200 text-slate-700 bg-white hover:border-slate-300'
               }`}
             >
               Furgonetas (9 Plazas)
             </button>
 
-            {/* Bouton Barcos */}
+            {/* Bouton Barcos (Costa Prime Style) */}
             <button
               onClick={() => setFilterCategory('boats')}
               className={`px-5 py-2.5 rounded-xl text-xs font-bold transition-all border ${
                 filterCategory === 'boats'
-                  ? 'border-cyan-600 text-cyan-700 bg-cyan-50 shadow-sm'
+                  ? 'border-prime-500 text-prime-600 bg-prime-50/60 shadow-sm'
                   : 'border-slate-200 text-slate-700 bg-white hover:border-slate-300'
               }`}
             >
@@ -109,7 +109,6 @@ export default function FleetSection({ initialVehicles }: FleetSectionProps) {
             {/* Bouton Icône Filtres */}
             <button
               onClick={() => {
-                // Toggle simple de filtre
                 setFilterCategory('all');
                 setFilterType('all');
               }}

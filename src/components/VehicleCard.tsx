@@ -11,7 +11,6 @@ import {
   ChevronRight,
   Anchor,
   Gauge,
-  Shield,
   Layers,
 } from 'lucide-react';
 
@@ -32,7 +31,7 @@ export default function VehicleCard({
   startDate,
   endDate,
 }: VehicleCardProps) {
-  // Toggle switch Pago online -15% comme sur la capture Solo Rent a Car
+  // Toggle switch Pago online -15% aux couleurs de Costa Prime Cars
   const [onlineDiscountActive, setOnlineDiscountActive] = useState(true);
 
   const basePricePerDay = vehicle.pricePerDay;
@@ -43,7 +42,6 @@ export default function VehicleCard({
   const totalCalculated = Math.round(effectivePricePerDay * totalDays * 100) / 100;
 
   const isBoat = vehicle.type === 'boat';
-  const isVan = vehicle.type === 'van';
 
   const queryParams = new URLSearchParams({
     days: totalDays.toString(),
@@ -56,7 +54,7 @@ export default function VehicleCard({
 
   return (
     <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-md transition-all duration-200 p-5 sm:p-6 flex flex-col lg:flex-row items-center justify-between gap-6">
-      {/* 1. COLONNE GAUCHE : Visuel Voiture / Bateau détouré */}
+      {/* 1. COLONNE GAUCHE : Visuel Voiture / Bateau studio */}
       <div className="w-full lg:w-3/12 flex flex-col items-center justify-center relative">
         <div className="w-full max-w-[260px] h-40 sm:h-44 flex items-center justify-center relative group">
           <img
@@ -65,11 +63,11 @@ export default function VehicleCard({
             className="max-h-full max-w-full object-contain filter drop-shadow-md group-hover:scale-105 transition-transform duration-300"
           />
         </div>
-        {/* Ombre au sol réaliste */}
+        {/* Ombre au sol douce */}
         <div className="w-3/4 h-3 bg-black/10 rounded-full blur-sm -mt-2" />
       </div>
 
-      {/* 2. COLONNE CENTRALE : Titre, Icônes & Options Disponibles */}
+      {/* 2. COLONNE CENTRALE : Titre, Spécifications & Options Disponibles */}
       <div className="w-full lg:w-5/12 flex flex-col justify-center space-y-3">
         {/* Titre & Sous-titre */}
         <div>
@@ -81,7 +79,7 @@ export default function VehicleCard({
           </span>
         </div>
 
-        {/* Ligne d'icônes techniques exactes (Style Solo Rent a Car) */}
+        {/* Ligne d'icônes techniques en ligne */}
         <div className="flex items-center flex-wrap gap-4 text-xs font-semibold text-slate-700 py-1 border-y border-slate-100">
           {/* Places */}
           <div className="flex items-center gap-1.5" title="Passagers">
@@ -92,7 +90,7 @@ export default function VehicleCard({
           {/* Portes / Longueur si bateau */}
           {isBoat ? (
             <div className="flex items-center gap-1.5" title="Longueur">
-              <Anchor className="w-4 h-4 text-slate-500 stroke-[2.2]" />
+              <Anchor className="w-4 h-4 text-prime-500 stroke-[2.2]" />
               <span>{vehicle.lengthMeters}m</span>
             </div>
           ) : (
@@ -105,7 +103,7 @@ export default function VehicleCard({
           {/* Bagages / Puissance */}
           {isBoat ? (
             <div className="flex items-center gap-1.5" title="Puissance">
-              <Gauge className="w-4 h-4 text-slate-500 stroke-[2.2]" />
+              <Gauge className="w-4 h-4 text-prime-500 stroke-[2.2]" />
               <span>{vehicle.enginePowerHp} CV</span>
             </div>
           ) : (
@@ -123,7 +121,7 @@ export default function VehicleCard({
 
           {/* Transmission / Permis */}
           <div className="flex items-center gap-1.5" title="Transmission">
-            <span className="capitalize font-bold text-slate-800">
+            <span className="capitalize font-bold text-slate-900">
               {isBoat
                 ? vehicle.requiresLicense
                   ? 'Permis requis'
@@ -135,16 +133,16 @@ export default function VehicleCard({
           </div>
         </div>
 
-        {/* Opciones disponibles (Style Solo) */}
+        {/* Opciones disponibles */}
         <div className="space-y-1 text-xs">
           <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">
             Opciones disponibles:
           </span>
-          <ul className="space-y-1 text-slate-600">
+          <ul className="space-y-1 text-slate-600 font-medium">
             {vehicle.features.slice(0, 4).map((feat, idx) => (
               <li key={idx} className="flex items-center gap-2">
-                <span className="text-emerald-600">
-                  <Check className="w-3.5 h-3.5 stroke-[2.5]" />
+                <span className="text-prime-500">
+                  <Check className="w-3.5 h-3.5 stroke-[3]" />
                 </span>
                 <span>{feat}</span>
               </li>
@@ -153,13 +151,13 @@ export default function VehicleCard({
         </div>
       </div>
 
-      {/* 3. COLONNE DROITE : Tarifs, Toggle Switch & Bouton Continuar >> */}
+      {/* 3. COLONNE DROITE : Tarifs, Toggle Switch & Bouton Continuar >> en Orange Costa Prime */}
       <div className="w-full lg:w-4/12 flex flex-col justify-between self-stretch lg:border-l lg:border-slate-100 lg:pl-6 space-y-4">
         {/* Tarifs (Por día & Por X días) */}
         <div className="space-y-1">
           <div className="flex items-baseline justify-between">
-            <span className="text-xs font-bold text-slate-800">Por día</span>
-            <span className="text-2xl font-black text-[#dc2626] tracking-tight">
+            <span className="text-xs font-bold text-slate-700">Por día</span>
+            <span className="text-2xl font-black text-prime-500 tracking-tight">
               {effectivePricePerDay.toFixed(2)}€
             </span>
           </div>
@@ -172,21 +170,21 @@ export default function VehicleCard({
           </div>
         </div>
 
-        {/* Switch Pago Online -15% (Réplique exacte de Solo Rent a Car) */}
+        {/* Switch Pago Online -15% aux tons Costa Prime Cars */}
         <div className="flex items-center justify-between py-1 px-1 text-xs">
           <span className="font-bold text-slate-800">
-            Pago online <strong className="text-[#dc2626] font-black">-15%</strong>
+            Pago online <strong className="text-prime-500 font-black">-15%</strong>
           </span>
 
           <button
             type="button"
             onClick={() => setOnlineDiscountActive(!onlineDiscountActive)}
             className={`w-14 h-7 rounded-full transition-colors relative flex items-center px-1 cursor-pointer ${
-              onlineDiscountActive ? 'bg-[#374151]' : 'bg-slate-300'
+              onlineDiscountActive ? 'bg-prime-500' : 'bg-slate-300'
             }`}
           >
             <span
-              className={`text-[9px] font-bold uppercase transition-opacity absolute ${
+              className={`text-[9px] font-black uppercase transition-opacity absolute ${
                 onlineDiscountActive ? 'left-2 text-white' : 'right-2 text-slate-600'
               }`}
             >
@@ -200,10 +198,10 @@ export default function VehicleCard({
           </button>
         </div>
 
-        {/* Bouton Continuar >> */}
+        {/* Bouton Continuar >> en Orange Costa Prime */}
         <Link
           href={`/book/${vehicle.id}?${queryParams}`}
-          className="w-full flex items-center justify-between bg-[#e11d48] hover:bg-[#be123c] text-white px-6 py-3.5 rounded-xl font-black text-sm tracking-wide shadow-md hover:shadow-lg transition-all active:scale-98 group"
+          className="w-full flex items-center justify-between bg-prime-500 hover:bg-prime-600 text-white px-6 py-3.5 rounded-xl font-black text-sm tracking-wide shadow-md shadow-prime-500/25 hover:shadow-lg transition-all active:scale-98 group"
         >
           <span>Continuar</span>
           <div className="flex items-center text-white/90 group-hover:translate-x-1 transition-transform">

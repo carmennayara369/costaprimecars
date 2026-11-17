@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { LOCATIONS } from '@/lib/data';
 import { VehicleType } from '@/types';
-import { Car, Truck, Anchor, Calendar, Clock, MapPin, ChevronRight, CheckCircle2 } from 'lucide-react';
+import { Car, Truck, Anchor, Calendar, MapPin, ChevronRight, CheckCircle2 } from 'lucide-react';
 
 interface SearchWidgetProps {
   onSearch?: (filters: {
@@ -17,7 +17,6 @@ interface SearchWidgetProps {
 }
 
 export default function BookingSearchWidget({ onSearch }: SearchWidgetProps) {
-  // Dates par défaut (aujourd'hui + 3 jours pour 5 jours de location)
   const today = new Date();
   const defaultStart = new Date(today.getTime() + 2 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
   const defaultEnd = new Date(today.getTime() + 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
@@ -32,7 +31,6 @@ export default function BookingSearchWidget({ onSearch }: SearchWidgetProps) {
   const [dropoffTime, setDropoffTime] = useState('10:00');
   const [withSkipper, setWithSkipper] = useState(false);
 
-  // Calcul du nombre de jours
   const startTimestamp = new Date(`${startDate}T${pickupTime}`).getTime();
   const endTimestamp = new Date(`${endDate}T${dropoffTime}`).getTime();
   const calculatedDays = Math.max(1, Math.ceil((endTimestamp - startTimestamp) / (1000 * 60 * 60 * 24)));
@@ -50,7 +48,6 @@ export default function BookingSearchWidget({ onSearch }: SearchWidgetProps) {
       });
     }
 
-    // Scroll automatique vers la flotte
     const targetElement = document.getElementById('fleet-listing');
     if (targetElement) {
       targetElement.scrollIntoView({ behavior: 'smooth' });
@@ -58,9 +55,9 @@ export default function BookingSearchWidget({ onSearch }: SearchWidgetProps) {
   };
 
   return (
-    <div className="w-full max-w-6xl mx-auto bg-white rounded-3xl shadow-2xl border border-slate-100 overflow-hidden">
-      {/* Top Tabs - Categories inspired by Solo Rent a Car */}
-      <div className="grid grid-cols-3 bg-slate-900 border-b border-slate-800 text-white p-1.5 gap-1.5">
+    <div className="w-full max-w-6xl mx-auto bg-white rounded-3xl shadow-xl border border-slate-200/90 overflow-hidden">
+      {/* Top Tabs - Fond clair avec ton Orange Costa Prime */}
+      <div className="grid grid-cols-3 bg-slate-100/80 p-2 gap-2 border-b border-slate-200/80">
         <button
           type="button"
           onClick={() => {
@@ -69,8 +66,8 @@ export default function BookingSearchWidget({ onSearch }: SearchWidgetProps) {
           }}
           className={`flex items-center justify-center gap-2.5 py-3.5 px-4 rounded-2xl font-bold text-sm transition-all ${
             activeType === 'car'
-              ? 'bg-prime-500 text-white shadow-lg shadow-prime-500/30'
-              : 'text-slate-300 hover:text-white hover:bg-white/5'
+              ? 'bg-prime-500 text-white shadow-md shadow-prime-500/25 font-black'
+              : 'text-slate-700 hover:text-slate-900 hover:bg-white/80'
           }`}
         >
           <Car className="w-5 h-5" />
@@ -85,8 +82,8 @@ export default function BookingSearchWidget({ onSearch }: SearchWidgetProps) {
           }}
           className={`flex items-center justify-center gap-2.5 py-3.5 px-4 rounded-2xl font-bold text-sm transition-all ${
             activeType === 'van'
-              ? 'bg-prime-500 text-white shadow-lg shadow-prime-500/30'
-              : 'text-slate-300 hover:text-white hover:bg-white/5'
+              ? 'bg-prime-500 text-white shadow-md shadow-prime-500/25 font-black'
+              : 'text-slate-700 hover:text-slate-900 hover:bg-white/80'
           }`}
         >
           <Truck className="w-5 h-5" />
@@ -100,10 +97,10 @@ export default function BookingSearchWidget({ onSearch }: SearchWidgetProps) {
             setPickupLocation('puerto-marina');
             setDropoffLocation('puerto-marina');
           }}
-          className={`flex items-center justify-center gap-2.5 py-3.5 px-4 rounded-2xl font-bold text-sm transition-all relative ${
+          className={`flex items-center justify-center gap-2.5 py-3.5 px-4 rounded-2xl font-bold text-sm transition-all ${
             activeType === 'boat'
-              ? 'bg-prime-500 text-white shadow-lg shadow-prime-500/30'
-              : 'text-slate-300 hover:text-white hover:bg-white/5'
+              ? 'bg-prime-500 text-white shadow-md shadow-prime-500/25 font-black'
+              : 'text-slate-700 hover:text-slate-900 hover:bg-white/80'
           }`}
         >
           <Anchor className="w-5 h-5" />
@@ -119,7 +116,7 @@ export default function BookingSearchWidget({ onSearch }: SearchWidgetProps) {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           {/* Pickup Location */}
           <div className="space-y-1.5">
-            <label className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-500">
+            <label className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-600">
               <MapPin className="w-3.5 h-3.5 text-prime-500" />
               Lieu de Prise en Charge
             </label>
@@ -146,10 +143,10 @@ export default function BookingSearchWidget({ onSearch }: SearchWidgetProps) {
             )}
           </div>
 
-          {/* Dropoff Location (if different) */}
+          {/* Dropoff Location */}
           <div className="space-y-1.5">
             <div className="flex justify-between items-center">
-              <label className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-500">
+              <label className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-600">
                 <MapPin className="w-3.5 h-3.5 text-slate-400" />
                 Lieu de Restitution
               </label>
@@ -190,7 +187,7 @@ export default function BookingSearchWidget({ onSearch }: SearchWidgetProps) {
 
           {/* Pickup Date & Time */}
           <div className="space-y-1.5">
-            <label className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-500">
+            <label className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-600">
               <Calendar className="w-3.5 h-3.5 text-prime-500" />
               Départ (Date & Heure)
             </label>
@@ -221,11 +218,11 @@ export default function BookingSearchWidget({ onSearch }: SearchWidgetProps) {
           {/* Dropoff Date & Time */}
           <div className="space-y-1.5">
             <div className="flex justify-between items-center">
-              <label className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-500">
+              <label className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-600">
                 <Calendar className="w-3.5 h-3.5 text-prime-500" />
                 Retour (Date & Heure)
               </label>
-              <span className="text-[11px] font-bold text-prime-600 bg-prime-50 px-2 py-0.5 rounded-full">
+              <span className="text-[11px] font-bold text-prime-700 bg-prime-100 px-2 py-0.5 rounded-full">
                 {calculatedDays} {calculatedDays > 1 ? 'Jours' : 'Jour'}
               </span>
             </div>
@@ -254,9 +251,9 @@ export default function BookingSearchWidget({ onSearch }: SearchWidgetProps) {
           </div>
         </div>
 
-        {/* Boat Extra Options if Boat selected */}
+        {/* Option Skipper Bateaux */}
         {activeType === 'boat' && (
-          <div className="bg-prime-50/70 border border-prime-200 rounded-2xl p-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+          <div className="bg-prime-50 border border-prime-200 rounded-2xl p-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
             <div className="flex items-center gap-3">
               <div className="p-2 bg-prime-500 text-white rounded-xl">
                 <Anchor className="w-5 h-5" />
@@ -264,7 +261,7 @@ export default function BookingSearchWidget({ onSearch }: SearchWidgetProps) {
               <div>
                 <h4 className="text-sm font-bold text-slate-900">Option Skipper Professionnel (Capitaine)</h4>
                 <p className="text-xs text-slate-600">
-                  Idéal si vous n'avez pas de permis bateau ou souhaitez simplement profiter sans stress.
+                  Idéal si vous n'avez pas de permis bateau ou souhaitez simplement profiter de la mer en toute détente.
                 </p>
               </div>
             </div>
@@ -282,7 +279,7 @@ export default function BookingSearchWidget({ onSearch }: SearchWidgetProps) {
 
         {/* Submit Bar */}
         <div className="flex flex-col sm:flex-row justify-between items-center gap-4 pt-2 border-t border-slate-100">
-          <div className="flex items-center gap-4 text-xs text-slate-500">
+          <div className="flex items-center gap-4 text-xs text-slate-600 font-medium">
             <span className="flex items-center gap-1">
               <CheckCircle2 className="w-4 h-4 text-emerald-500" /> Annulation flexible
             </span>
@@ -290,15 +287,15 @@ export default function BookingSearchWidget({ onSearch }: SearchWidgetProps) {
               <CheckCircle2 className="w-4 h-4 text-emerald-500" /> Zéro frais cachés
             </span>
             <span className="flex items-center gap-1">
-              <CheckCircle2 className="w-4 h-4 text-emerald-500" /> Assurance incluse
+              <CheckCircle2 className="w-4 h-4 text-emerald-500" /> Kilométrage illimité
             </span>
           </div>
 
           <button
             type="submit"
-            className="w-full sm:w-auto flex items-center justify-center gap-2 bg-dark-900 hover:bg-prime-500 hover:text-dark-900 text-white px-8 py-4 rounded-2xl font-black text-sm tracking-wide uppercase transition-all shadow-xl shadow-slate-900/10 active:scale-95 group"
+            className="w-full sm:w-auto flex items-center justify-center gap-2 bg-prime-500 hover:bg-prime-600 text-white px-8 py-4 rounded-2xl font-black text-sm tracking-wide uppercase transition-all shadow-lg shadow-prime-500/25 active:scale-95 group"
           >
-            <span>Afficher les {activeType === 'boat' ? 'Bateaux' : activeType === 'van' ? 'Utilitaires' : 'Véhicules'} Disponibles</span>
+            <span>Buscar Disponibilidad</span>
             <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
           </button>
         </div>
