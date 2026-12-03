@@ -7,15 +7,19 @@ import { useRouter } from 'next/navigation';
 import { SeasonConfig, Vehicle } from '@/types';
 import BookingSearchWidget from './BookingSearchWidget';
 import UltraPremiumSection from './UltraPremiumSection';
+import ReviewsCarousel from './ReviewsCarousel';
+import type { Reviews } from '@/lib/reviews';
 import FleetSection from './FleetSection';
 
 interface HomeClientInteractiveProps {
   vehicles: Vehicle[];
+  reviews: Reviews;
   seasonConfig: SeasonConfig;
 }
 
 export default function HomeClientInteractive({
   vehicles,
+  reviews,
   seasonConfig,
 }: HomeClientInteractiveProps) {
   const { t } = useI18n();
@@ -113,6 +117,8 @@ export default function HomeClientInteractive({
               }}
             />
           </div>
+
+          <ReviewsCarousel reviews={reviews} />
         </div>
       </section>
 

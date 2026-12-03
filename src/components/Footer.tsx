@@ -1,6 +1,7 @@
 'use client';
 
 import { useCategories } from '@/lib/categories';
+import ChatButton from './ChatButton';
 import { useI18n } from '@/lib/i18n';
 import React from 'react';
 import Link from 'next/link';
@@ -146,6 +147,7 @@ export default function Footer() {
           </div>
         </div>
       </div>
+      <ChatButton />
     </footer>
   );
 }
