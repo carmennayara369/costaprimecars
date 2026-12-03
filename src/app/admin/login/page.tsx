@@ -22,8 +22,8 @@ export default function AdminLoginPage() {
       const data = await res.json();
       if (data.success) {
         const next = new URLSearchParams(window.location.search).get('next') || '';
-        // Uniquement une destination interne au back-office
-        window.location.assign(/^\/admin(\/[a-z-]+)*$/.test(next) ? next : '/admin');
+        // Uniquement l'accueil ou une page du back-office
+        window.location.assign(/^\/(admin(\/[a-z-]+)*)?$/.test(next) ? next : '/admin');
         return;
       }
       setError(data.error);
