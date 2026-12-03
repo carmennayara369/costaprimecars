@@ -48,11 +48,6 @@ export default function BookingSearchWidget({ onSearch }: SearchWidgetProps) {
         endDate,
       });
     }
-
-    const targetElement = document.getElementById('fleet-listing');
-    if (targetElement) {
-      targetElement.scrollIntoView({ behavior: 'smooth' });
-    }
   };
 
   return (

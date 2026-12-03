@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import Image from 'next/image';
+import { useRouter } from 'next/navigation';
 import { SeasonConfig, Vehicle } from '@/types';
 import BookingSearchWidget from './BookingSearchWidget';
 import UltraPremiumSection from './UltraPremiumSection';
@@ -16,6 +17,7 @@ export default function HomeClientInteractive({
   vehicles,
   seasonConfig,
 }: HomeClientInteractiveProps) {
+  const router = useRouter();
   const today = new Date();
   const defaultStart = new Date(today.getTime() + 2 * 24 * 60 * 60 * 1000)
     .toISOString()
@@ -99,6 +101,14 @@ export default function HomeClientInteractive({
                 setEndDate(filters.endDate);
                 setPickupLocation(filters.pickupLocation);
                 setDropoffLocation(filters.dropoffLocation);
+                const query = new URLSearchParams({
+                  start: filters.startDate,
+                  end: filters.endDate,
+                  pickup: filters.pickupLocation,
+                  dropoff: filters.dropoffLocation,
+                  type: filters.type,
+                });
+                router.push(`/resultats?${query}`);
               }}
             />
           </div>
