@@ -51,10 +51,10 @@ export default function HomeClientInteractive({
       {/* HERO SECTION (Exactement la même énergie épurée et minimaliste que Solo Rent a Car) */}
       <section id="search" className="relative pt-8 pb-12 sm:pt-12 sm:pb-16 bg-white overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center mb-8 sm:mb-12">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-4 items-center mb-8 sm:mb-10">
             {/* Colonne Gauche : Titre minimaliste percutant + Barre orange + 3 puces */}
-            <div className="lg:col-span-6 space-y-4">
-              <h1 className="text-4xl sm:text-5xl lg:text-[3.6rem] font-black tracking-tight text-slate-900 leading-[1.08]">
+            <div className="lg:col-span-5 relative z-10 space-y-4">
+              <h1 className="text-[clamp(2.25rem,10.4vw,3.75rem)] lg:text-5xl xl:text-[4.25rem] lg:whitespace-nowrap font-black tracking-tight text-slate-900 leading-[1.02]">
                 {t("Location de", "Alquiler de", "Car rental")}
                 <br />
                 {t("voitures", "coches", "in")}
@@ -81,20 +81,16 @@ export default function HomeClientInteractive({
               </ul>
             </div>
 
-            {/* Colonne Droite : Conteneur arrondi clair avec photo studio (fond blanc fondu dans le gris) */}
-            <div className="lg:col-span-6 relative flex items-center justify-center">
-              <div className="w-full bg-[#f8f9fa] border border-slate-100 rounded-3xl sm:rounded-[2.5rem] p-4 sm:p-8 flex items-center justify-center relative min-h-[260px] sm:min-h-[340px]">
-                <div className="relative w-full max-w-[540px] aspect-[16/9]">
-                  <Image
-                    src="/assets/fleet/bmw-serie2-gc-grey.jpg"
-                    alt={t("BMW Série 2 Gran Coupé Costa Prime Cars - Location de voitures à Malaga", "BMW Serie 2 Gran Coupé Costa Prime Cars - Alquiler de coches Málaga", "BMW 2 Series Gran Coupé Costa Prime Cars - Malaga car rental")}
-                    fill
-                    sizes="(max-width: 768px) 100vw, 540px"
-                    priority
-                    className="object-contain brightness-[1.01] mix-blend-multiply"
-                  />
-                </div>
-              </div>
+            {/* Colonne Droite : voiture en grand. Le cadrage rogne les marges blanches de la photo. */}
+            <div className="lg:col-span-7 relative aspect-[2/1] -mx-4 sm:mx-0 lg:-mr-6">
+              <Image
+                src="/assets/fleet/bmw-serie2-gc-grey.jpg"
+                alt={t("BMW Série 2 Gran Coupé Costa Prime Cars - Location de voitures à Malaga", "BMW Serie 2 Gran Coupé Costa Prime Cars - Alquiler de coches Málaga", "BMW 2 Series Gran Coupé Costa Prime Cars - Malaga car rental")}
+                fill
+                sizes="(max-width: 1024px) 100vw, 820px"
+                priority
+                className="object-cover brightness-[1.01] mix-blend-multiply"
+              />
             </div>
           </div>
 

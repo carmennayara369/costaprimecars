@@ -59,11 +59,11 @@ export default function ResultsList({
   const router = useRouter();
   const [form, setForm] = useState(search);
   const [sameLocation, setSameLocation] = useState(search.pickup === search.dropoff);
-  const [filter, setFilter] = useState<Filter>(
-    (search.type === 'van' || search.type === 'boat') && vehicles.some((v) => v.type === search.type)
-      ? search.type
-      : 'all'
-  );
+  // Catégorie demandée par la recherche, si elle a des véhicules
+  const [filter, setFilter] = useState<Filter>(() => {
+    const asked = (['luxury', 'van', 'boat'] as const).find((f) => f === search.type);
+    return asked && vehicles.some((v) => matches(v, asked)) ? asked : 'all';
+  });
   const [showMore, setShowMore] = useState(filter === 'van' || filter === 'boat');
 
   const set = (key: keyof Search) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
