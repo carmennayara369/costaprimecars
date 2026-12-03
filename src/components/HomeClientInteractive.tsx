@@ -41,6 +41,9 @@ export default function HomeClientInteractive({
     )
   );
 
+  // Nouvel objet à chaque clic : la liste se repositionne même sur le même choix
+  const [preset, setPreset] = useState<{ brand: string | null } | null>(null);
+
   const ultraPremiumVehicles = vehicles.filter((v) => v.category === 'ultra_premium');
 
   return (
@@ -120,17 +123,13 @@ export default function HomeClientInteractive({
       {/* COLLECTION ULTRA PREMIUM & SUPERCARS */}
       <UltraPremiumSection
         vehicles={ultraPremiumVehicles}
-        seasonConfig={seasonConfig}
-        startDate={startDate}
-        endDate={endDate}
-        totalDays={diffDays}
-        pickupLocation={pickupLocation}
-        dropoffLocation={dropoffLocation}
+        onSelect={(brand) => setPreset({ brand })}
       />
 
       {/* LISTING COMPLET DU PARC AUTO & BATEAUX */}
       <FleetSection
         initialVehicles={vehicles}
+        preset={preset}
         seasonConfig={seasonConfig}
         startDate={startDate}
         endDate={endDate}

@@ -2,7 +2,7 @@
 
 import { useCategories } from '@/lib/categories';
 import { useI18n } from '@/lib/i18n';
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { SeasonConfig, Vehicle } from '@/types';
 import ShowcaseCard from './ShowcaseCard';
 import { DEFAULT_SEASON_CONFIG } from '@/lib/pricing';
@@ -10,6 +10,8 @@ import { SlidersHorizontal, Sparkles } from 'lucide-react';
 
 interface FleetSectionProps {
   initialVehicles: Vehicle[];
+  /** Présélection demandée par la bannière Ultra Premium. */
+  preset?: { brand: string | null } | null;
   seasonConfig?: SeasonConfig;
   startDate?: string;
   endDate?: string;
@@ -20,6 +22,7 @@ interface FleetSectionProps {
 
 export default function FleetSection({
   initialVehicles,
+  preset,
   seasonConfig = DEFAULT_SEASON_CONFIG,
   startDate,
   endDate,
@@ -31,11 +34,21 @@ export default function FleetSection({
   const { t } = useI18n();
   const [filterCategory, setFilterCategory] = useState<string>('all');
   const [filterType, setFilterType] = useState<string>('all');
+  const [brand, setBrand] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!preset) return;
+    setFilterCategory('ultra_premium');
+    setFilterType('all');
+    setBrand(preset.brand);
+    document.getElementById('fleet-listing')?.scrollIntoView({ behavior: 'smooth' });
+  }, [preset]);
 
   const filteredVehicles = useMemo(() => {
     return initialVehicles.filter((v) => {
       if (filterCategory !== 'all') {
         if (filterCategory === 'ultra_premium' && v.category !== 'ultra_premium') return false;
+        if (filterCategory === 'ultra_premium' && brand && v.brand !== brand) return false;
         if (
           filterCategory === 'cabrio' &&
           !v.categoryLabel.toLowerCase().includes('cabrio') &&
@@ -54,10 +67,10 @@ export default function FleetSection({
       if (filterType !== 'all' && v.type !== filterType) return false;
       return true;
     });
-  }, [initialVehicles, filterCategory, filterType]);
+  }, [initialVehicles, filterCategory, filterType, brand]);
 
   return (
-    <section id="fleet-listing" className="py-12 bg-slate-50">
+    <section id="fleet-listing" className="scroll-mt-20 py-12 bg-slate-50">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Top Header Filter Bar (Reproduction exacte Solo Rent a Car avec tons Costa Prime) */}
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
@@ -90,7 +103,11 @@ export default function FleetSection({
             {/* Bouton Ultra Premium & Supercars */}
             {categories.luxury && (
             <button
-              onClick={() => setFilterCategory('ultra_premium')}
+              onClick={() => {
+                setFilterCategory('ultra_premium');
+                setFilterType('all');
+                setBrand(null);
+              }}
               className={`px-4 py-2.5 rounded-xl text-xs font-black transition-all border flex items-center gap-1.5 cursor-pointer ${
                 filterCategory === 'ultra_premium'
                   ? 'border-prime-500 text-white bg-prime-500 shadow-sm'
@@ -200,6 +217,16 @@ export default function FleetSection({
             </button>
           </div>
         </div>
+
+        {filterCategory === 'ultra_premium' && brand && (
+          <button
+            type="button"
+            onClick={() => setBrand(null)}
+            className="mb-6 inline-flex items-center gap-2 rounded-full bg-slate-900 px-4 py-2 text-xs font-bold text-white cursor-pointer"
+          >
+            {brand} <span aria-hidden="true">✕</span>
+          </button>
+        )}
 
         {/* Grille vitrine : le détail est sur la fiche du véhicule */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-10">

@@ -1,101 +1,71 @@
 'use client';
 
+import React from 'react';
+import Image from 'next/image';
+import { ArrowDown } from 'lucide-react';
 import { useI18n } from '@/lib/i18n';
-import React, { useState, useMemo } from 'react';
-import { SeasonConfig, Vehicle } from '@/types';
-import { DEFAULT_SEASON_CONFIG } from '@/lib/pricing';
-import ShowcaseCard from './ShowcaseCard';
+import { Vehicle } from '@/types';
 
 interface UltraPremiumSectionProps {
   vehicles: Vehicle[];
-  seasonConfig?: SeasonConfig;
-  startDate?: string;
-  endDate?: string;
-  totalDays?: number;
-  pickupLocation?: string;
-  dropoffLocation?: string;
+  /** Affiche la liste plus bas, présélectionnée sur la collection (et une marque). */
+  onSelect: (brand: string | null) => void;
 }
 
-export default function UltraPremiumSection({
-  vehicles,
-  seasonConfig = DEFAULT_SEASON_CONFIG,
-  startDate,
-  endDate,
-  totalDays = 2,
-  pickupLocation = 'malaga-airport',
-  dropoffLocation = 'malaga-airport',
-}: UltraPremiumSectionProps) {
+/** Bannière de la collection : marques disponibles dans la zone libre du visuel. */
+export default function UltraPremiumSection({ vehicles, onSelect }: UltraPremiumSectionProps) {
   const { t } = useI18n();
-  const [brandFilter, setBrandFilter] = useState<
-    'all' | 'ferrari_lambo' | 'amg_brabus' | 'audi'
-  >('all');
-
-  const filtered = useMemo(() => {
-    return vehicles.filter((v) => {
-      if (brandFilter === 'all') return true;
-      const b = v.brand.toLowerCase();
-      if (brandFilter === 'ferrari_lambo')
-        return b.includes('lamborghini') || b.includes('ferrari');
-      if (brandFilter === 'amg_brabus') return b.includes('mercedes') || b.includes('brabus');
-      if (brandFilter === 'audi') return b.includes('audi');
-      return true;
-    });
-  }, [vehicles, brandFilter]);
-
   if (vehicles.length === 0) return null;
 
-  const brands = [
-    { id: 'all', label: t("Tous", "Todos", "All") },
-    { id: 'ferrari_lambo', label: 'Ferrari & Lamborghini' },
-    { id: 'amg_brabus', label: 'AMG & Brabus' },
-    { id: 'audi', label: 'Audi RS' },
-  ] as const;
+  const brands = Array.from(new Set(vehicles.map((v) => v.brand))).sort();
 
   return (
-    <section id="ultra-premium" className="py-20 sm:py-28 bg-slate-950">
+    <section id="ultra-premium" className="scroll-mt-20 bg-white pb-12">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <header className="text-center">
-          <p className="text-[11px] font-bold uppercase tracking-[0.35em] text-prime-400">
-            {t("La collection", "La colección", "The collection")}
-          </p>
-          <h2 className="mt-4 text-4xl sm:text-5xl font-light tracking-tight text-white">Ultra Premium</h2>
-          <p className="mt-4 text-sm text-slate-400">
-            {t("Livraison personnalisée à Malaga, Marbella et Puerto Banús", "Entrega personalizada en Málaga, Marbella y Puerto Banús", "Personal delivery in Malaga, Marbella and Puerto Banús")}
-          </p>
-        </header>
-
-        <div className="mt-10 flex flex-wrap justify-center gap-x-8 gap-y-3">
-          {brands.map((b) => (
-            <button
-              key={b.id}
-              type="button"
-              onClick={() => setBrandFilter(b.id)}
-              aria-pressed={brandFilter === b.id}
-              className={`pb-2 border-b text-xs font-bold uppercase tracking-[0.15em] transition-colors cursor-pointer ${
-                brandFilter === b.id
-                  ? 'text-white border-prime-500'
-                  : 'text-slate-500 border-transparent hover:text-slate-300'
-              }`}
-            >
-              {b.label}
-            </button>
-          ))}
-        </div>
-
-        <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-12">
-          {filtered.map((vehicle) => (
-            <ShowcaseCard
-              key={vehicle.id}
-              tone="dark"
-              vehicle={vehicle}
-              seasonConfig={seasonConfig}
-              startDate={startDate}
-              endDate={endDate}
-              totalDays={totalDays}
-              pickupLocation={pickupLocation}
-              dropoffLocation={dropoffLocation}
+        <h2 className="sr-only">Ultra Premium</h2>
+        <div className="relative overflow-hidden rounded-3xl bg-[#ee6302]">
+          <div className="relative aspect-[4/3] sm:aspect-[1672/941]">
+            <Image
+              src="/assets/ultra-premium/banner-ultra-premium.webp"
+              alt="Ultra Premium - Lamborghini Huracán Costa Prime Cars"
+              fill
+              sizes="(max-width: 1280px) 100vw, 1216px"
+              className="object-cover object-right"
             />
-          ))}
+            {/* Mobile : fond l'image dans le panneau orange */}
+            <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-b from-transparent to-[#ee6302] lg:hidden" />
+          </div>
+
+          {/* Mobile : sous l'image. Grand écran : dans la zone libre à gauche. */}
+          <div className="px-6 py-7 lg:absolute lg:inset-y-0 lg:left-0 lg:w-[40%] lg:px-12 lg:py-0 flex flex-col justify-center text-white">
+            <p className="mb-5 lg:mb-7 text-3xl lg:text-[2rem] xl:text-[2.6rem] font-black tracking-tight leading-none">
+              COSTA<span className="text-slate-900">PRIME</span>CARS
+            </p>
+            <p className="text-[11px] font-bold uppercase tracking-[0.3em] text-white/85">
+              {t("Marques disponibles", "Marcas disponibles", "Available brands")}
+            </p>
+            <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-1 lg:block">
+              {brands.map((brand) => (
+                <li key={brand}>
+                  <button
+                    type="button"
+                    onClick={() => onSelect(brand)}
+                    className="py-1 text-lg lg:text-2xl xl:text-3xl font-light tracking-tight border-b border-transparent hover:border-white transition-colors cursor-pointer"
+                  >
+                    {brand}
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <button
+              type="button"
+              onClick={() => onSelect(null)}
+              className="mt-6 lg:mt-8 self-start flex items-center gap-3 rounded-full bg-white px-6 py-3.5 text-sm font-bold text-slate-900 shadow-lg hover:bg-slate-900 hover:text-white transition-colors cursor-pointer"
+            >
+              {t("Voir la sélection", "Ver la selección", "See the selection")}
+              <ArrowDown className="w-4 h-4" />
+            </button>
+          </div>
         </div>
       </div>
     </section>

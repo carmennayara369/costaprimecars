@@ -20,7 +20,6 @@ export interface ShowcaseCardProps {
   dropoffLocation?: string;
   startDate?: string;
   endDate?: string;
-  tone?: 'light' | 'dark';
 }
 
 /** Carte vitrine : photo, nom, prix. Tout le détail est sur la fiche. */
@@ -32,10 +31,8 @@ export default function ShowcaseCard({
   dropoffLocation = 'malaga-airport',
   startDate,
   endDate,
-  tone = 'light',
 }: ShowcaseCardProps) {
   const { t, d } = useI18n();
-  const dark = tone === 'dark';
   const isCharter = isCharterVehicle(vehicle);
   // Photos d'ambiance (luxe, bateau) recadrées ; photos studio affichées entières
   const isFullPhoto =
@@ -60,9 +57,9 @@ export default function ShowcaseCard({
   return (
     <Link href={href} className="group block">
       <div
-        className={`aspect-[4/3] overflow-hidden rounded-2xl ${
-          dark && isFullPhoto ? 'bg-white/5' : 'bg-white border border-slate-100'
-        } ${isFullPhoto ? '' : 'p-3'}`}
+        className={`aspect-[4/3] overflow-hidden rounded-2xl bg-white border border-slate-100 ${
+          isFullPhoto ? '' : 'p-3'
+        }`}
       >
         <img
           src={vehicle.image}
@@ -76,20 +73,16 @@ export default function ShowcaseCard({
 
       <div className="pt-4 flex items-end justify-between gap-4">
         <div className="min-w-0">
-          <h3 className={`text-base font-bold tracking-tight ${dark ? 'text-white' : 'text-slate-900'}`}>
+          <h3 className="text-base font-bold tracking-tight text-slate-900">
             {d(vehicle.name)}
           </h3>
-          <p className={`mt-1 text-xs ${dark ? 'text-slate-400' : 'text-slate-500'}`}>
+          <p className="mt-1 text-xs text-slate-500">
             {t("Dès", "Desde", "From")}{' '}
-            <span className={`text-sm font-bold ${dark ? 'text-prime-400' : 'text-prime-600'}`}>{price}€</span>{' '}
+            <span className="text-sm font-bold text-prime-600">{price}€</span>{' '}
             / {isCharter ? t("4 heures", "4 horas", "4 hours") : t("jour", "día", "day")}
           </p>
         </div>
-        <span
-          className={`shrink-0 w-9 h-9 rounded-full border flex items-center justify-center transition-colors group-hover:bg-prime-500 group-hover:border-prime-500 group-hover:text-white ${
-            dark ? 'border-white/20 text-white' : 'border-slate-200 text-slate-700'
-          }`}
-        >
+        <span className="shrink-0 w-9 h-9 rounded-full border border-slate-200 text-slate-700 flex items-center justify-center transition-colors group-hover:bg-prime-500 group-hover:border-prime-500 group-hover:text-white">
           <ArrowRight className="w-4 h-4" />
         </span>
       </div>
