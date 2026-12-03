@@ -722,7 +722,7 @@ export const INITIAL_VEHICLES: Vehicle[] = [
       'Assurance tous risques disponible',
       'Livraison à l’aéroport ou à votre hôtel',
     ],
-    status: 'available',
+    status: 'hidden',
     registrationNumber: '1129 KLP',
   },
   {
@@ -748,7 +748,7 @@ export const INITIAL_VEHICLES: Vehicle[] = [
       'Porte latérale coulissante',
       'Caution par carte de débit acceptée',
     ],
-    status: 'available',
+    status: 'hidden',
     registrationNumber: '5561 JST',
   },
   {
@@ -774,7 +774,7 @@ export const INITIAL_VEHICLES: Vehicle[] = [
       'Idéal transferts aéroport & séjours golf',
       'Paiement en ligne ou au comptoir',
     ],
-    status: 'available',
+    status: 'hidden',
     registrationNumber: '6681 MBC',
   },
 

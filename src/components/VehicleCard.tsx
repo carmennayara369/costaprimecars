@@ -1,5 +1,6 @@
 'use client';
 
+import { useI18n } from '@/lib/i18n';
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { SeasonConfig, Vehicle } from '@/types';
@@ -42,6 +43,7 @@ export default function VehicleCard({
   startDate,
   endDate,
 }: VehicleCardProps) {
+  const { t, d } = useI18n();
   // Toggle switch Pago online -15% aux couleurs de Costa Prime Cars
   const [onlineDiscountActive, setOnlineDiscountActive] = useState(true);
   const photos =
@@ -66,12 +68,12 @@ export default function VehicleCard({
 
   const fuelLabel =
     vehicle.fuel === 'diesel'
-      ? 'Diésel'
+      ? t("Diesel", "Diésel", "Diesel")
       : vehicle.fuel === 'hybrid'
-      ? 'Híbrido'
+      ? t("Hybride", "Híbrido", "Hybrid")
       : vehicle.fuel === 'electric'
-      ? 'Eléctrico'
-      : 'Gasolina';
+      ? t("Électrique", "Eléctrico", "Electric")
+      : t("Essence", "Gasolina", "Petrol");
 
   const queryParams = new URLSearchParams({
     days: totalDays.toString(),
@@ -89,26 +91,26 @@ export default function VehicleCard({
 
   const specs = isBoat
     ? [
-        { icon: Users, value: vehicle.seats, title: 'Invitados' },
-        { icon: Anchor, value: `${vehicle.lengthMeters} m`, title: 'Eslora' },
-        { icon: Gauge, value: `${vehicle.enginePowerHp} CV`, title: 'Potencia' },
+        { icon: Users, value: vehicle.seats, title: t("Invités", "Invitados", "Guests") },
+        { icon: Anchor, value: `${vehicle.lengthMeters} m`, title: t("Longueur", "Eslora", "Length") },
+        { icon: Gauge, value: `${vehicle.enginePowerHp} CV`, title: t("Puissance", "Potencia", "Power") },
       ]
     : [
-        { icon: Users, value: vehicle.seats, title: 'Plazas' },
-        { icon: DoorOpen, value: vehicle.doors || 5, title: 'Puertas' },
-        { icon: Briefcase, value: vehicle.luggage || 2, title: 'Maletas' },
-        { icon: Wind, value: '', title: 'Aire acondicionado' },
-        ...(vehicle.horsePower ? [{ icon: Gauge, value: `${vehicle.horsePower} CV`, title: 'Potencia' }] : []),
+        { icon: Users, value: vehicle.seats, title: t("Places", "Plazas", "Seats") },
+        { icon: DoorOpen, value: vehicle.doors || 5, title: t("Portes", "Puertas", "Doors") },
+        { icon: Briefcase, value: vehicle.luggage || 2, title: t("Valises", "Maletas", "Bags") },
+        { icon: Wind, value: '', title: t("Climatisation", "Aire acondicionado", "Air conditioning") },
+        ...(vehicle.horsePower ? [{ icon: Gauge, value: `${vehicle.horsePower} CV`, title: t("Puissance", "Potencia", "Power") }] : []),
         {
           icon: Settings2,
-          value: `${vehicle.transmission === 'automatic' ? 'Automático' : 'Manual'} · ${fuelLabel}`,
-          title: 'Transmisión y combustible',
+          value: `${vehicle.transmission === 'automatic' ? t("Automatique", "Automático", "Automatic") : t("Manuelle", "Manual", "Manual")} · ${fuelLabel}`,
+          title: t("Boîte et carburant", "Transmisión y combustible", "Transmission and fuel"),
         },
       ];
 
   const options = isCharter
-    ? ['Skipper, IVA y carburante incluidos', 'Bebidas y snacks', 'Paddle surf', `Señal del ${charter!.depositPercent} %`]
-    : vehicle.features.slice(0, 4);
+    ? [t("Skipper, TVA et carburant inclus", "Skipper, IVA y carburante incluidos", "Skipper, VAT and fuel included"), t("Boissons et snacks", "Bebidas y snacks", "Drinks and snacks"), 'Paddle surf', `${t("Acompte", "Señal", "Deposit")} ${charter!.depositPercent} %`]
+    : vehicle.features.slice(0, 4).map((feature) => d(feature));
 
   const priceRow = (label: string, value: string, strong = false) => (
     <div className="flex items-baseline justify-between gap-3">
@@ -125,14 +127,14 @@ export default function VehicleCard({
       <div className="relative w-full max-w-xs mx-auto h-44 flex items-center justify-center">
         <img
           src={photos[photoIdx]}
-          alt={vehicle.name}
+          alt={d(vehicle.name)}
           loading="lazy"
           className={isFullPhoto ? 'w-full h-full object-cover rounded-xl' : 'max-h-full max-w-full object-contain'}
         />
         {photos.length > 1 &&
           ([
-            [-1, ChevronLeft, 'left-1', 'Foto anterior'],
-            [1, ChevronRight, 'right-1', 'Foto siguiente'],
+            [-1, ChevronLeft, 'left-1', t("Photo précédente", "Foto anterior", "Previous photo")],
+            [1, ChevronRight, 'right-1', t("Photo suivante", "Foto siguiente", "Next photo")],
           ] as const).map(([step, Icon, side, label]) => (
             <button
               key={label}
@@ -148,9 +150,9 @@ export default function VehicleCard({
 
       {/* Nom, caractéristiques, options */}
       <div className="text-center md:text-left">
-        <h3 className="text-lg font-black text-slate-900">{vehicle.name}</h3>
+        <h3 className="text-lg font-black text-slate-900">{d(vehicle.name)}</h3>
         <p className="text-xs text-slate-500">
-          {isCharter ? vehicle.portLocation : vehicle.colorLabel || 'o similar'}
+          {isCharter ? vehicle.portLocation : d(vehicle.colorLabel) || t("ou similaire", "o similar", "or similar")}
         </p>
 
         <div className="mt-4 flex flex-wrap justify-center md:justify-start gap-x-4 gap-y-2 text-xs text-slate-600">
@@ -177,25 +179,26 @@ export default function VehicleCard({
         <div className="rounded-xl border border-slate-100 p-4 space-y-1.5">
           {isCharter ? (
             <>
-              {priceRow('4 horas', `${charter!.fourHours}€`, true)}
-              {priceRow('8 horas', `${charter!.eightHours}€`, true)}
+              {priceRow(t("4 heures", "4 horas", "4 hours"), `${charter!.fourHours}€`, true)}
+              {priceRow(t("8 heures", "8 horas", "8 hours"), `${charter!.eightHours}€`, true)}
               <Link href={`${charterBase}&formula=8h`} className="block pt-2 text-xs font-bold text-prime-600">
-                Reservar 8 horas
+                {t("Réserver 8 heures", "Reservar 8 horas", "Book 8 hours")}
               </Link>
             </>
           ) : (
             <>
-              {priceRow('Por día', `${effectivePricePerDay.toFixed(2)}€`, true)}
-              {priceRow(`Por ${totalDays} ${totalDays > 1 ? 'días' : 'día'}`, `${totalCalculated.toFixed(2)}€`)}
+              {priceRow(t("Par jour", "Por día", "Per day"), `${effectivePricePerDay.toFixed(2)}€`, true)}
+              {priceRow(`${t("Pour", "Por", "For")} ${totalDays} ${totalDays > 1 ? t("jours", "días", "days") : t("jour", "día", "day")}`, `${totalCalculated.toFixed(2)}€`)}
               <div className="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
                 <span className="text-sm font-bold text-slate-900">
-                  Pago online <span className="text-prime-600">-15%</span>
+                  {t("Paiement en ligne", "Pago online", "Pay online")}{' '}
+                  <span className="text-prime-600">-15%</span>
                 </span>
                 <button
                   type="button"
                   role="switch"
                   aria-checked={onlineDiscountActive}
-                  aria-label="Descuento online del 15%"
+                  aria-label={t("Remise en ligne de 15 %", "Descuento online del 15%", "15% online discount")}
                   onClick={() => setOnlineDiscountActive(!onlineDiscountActive)}
                   className={`w-12 h-6 rounded-full p-0.5 transition-colors cursor-pointer ${
                     onlineDiscountActive ? 'bg-prime-500' : 'bg-slate-300'
@@ -216,7 +219,7 @@ export default function VehicleCard({
           href={href}
           className="flex items-center justify-between rounded-lg bg-gradient-to-r from-prime-500 to-prime-600 text-white font-extrabold text-sm px-5 py-3.5"
         >
-          {isCharter ? 'Reservar 4 horas' : 'Continuar'}
+          {isCharter ? t("Réserver 4 heures", "Reservar 4 horas", "Book 4 hours") : t("Continuer", "Continuar", "Continue")}
           <ChevronsRight className="w-5 h-5" />
         </Link>
       </div>

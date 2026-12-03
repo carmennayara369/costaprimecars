@@ -1,5 +1,8 @@
 'use client';
 
+import { useCategories } from '@/lib/categories';
+import LangSwitch from './LangSwitch';
+import { useI18n } from '@/lib/i18n';
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import {
@@ -19,6 +22,8 @@ import {
 } from 'lucide-react';
 
 export default function Header() {
+  const categories = useCategories();
+  const { t } = useI18n();
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   useEffect(() => {
@@ -38,11 +43,11 @@ export default function Header() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-20">
             {/* GAUCHE : BURGER MENU (2 barres minimalistes comme Solo Rent a Car) */}
-            <div className="w-1/4 flex items-center justify-start">
+            <div className="flex-1 flex items-center justify-start">
               <button
                 onClick={() => setDrawerOpen(true)}
                 className="p-2 -ml-2 text-slate-900 hover:text-prime-500 transition-colors cursor-pointer group flex flex-col justify-center gap-1.5 w-10 h-10"
-                aria-label="Abrir Menú"
+                aria-label={t("Ouvrir le menu", "Abrir menú", "Open menu")}
               >
                 <span className="w-7 h-[2.5px] bg-slate-900 group-hover:bg-prime-500 rounded-full transition-all" />
                 <span className="w-7 h-[2.5px] bg-slate-900 group-hover:bg-prime-500 rounded-full transition-all" />
@@ -50,14 +55,14 @@ export default function Header() {
             </div>
 
             {/* CENTRE : LOGO COSTA PRIME CARS */}
-            <div className="w-2/4 flex justify-center items-center">
+            <div className="shrink-0 flex justify-center items-center">
               <Link href="/" className="flex flex-col items-center group">
                 <div className="flex items-center gap-2">
-                  <span className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 group-hover:text-prime-600 transition-colors">
+                  <span className="text-xl sm:text-3xl font-black tracking-tight text-slate-900 group-hover:text-prime-600 transition-colors">
                     COSTA<span className="text-prime-500">PRIME</span>CARS
                   </span>
                 </div>
-                <div className="flex items-center gap-2 text-[10px] font-bold tracking-[0.25em] text-slate-400 -mt-0.5">
+                <div className="flex items-center gap-1 sm:gap-2 whitespace-nowrap text-[9px] sm:text-[10px] font-bold tracking-[0.12em] sm:tracking-[0.25em] text-slate-400 -mt-0.5">
                   <span>COSTA DEL SOL</span>
                   <span className="text-prime-500">•</span>
                   <span>BENALMÁDENA</span>
@@ -66,15 +71,17 @@ export default function Header() {
             </div>
 
             {/* DROITE : Soporte ? & Entrar (Exactement comme Solo Rent a Car) */}
-            <div className="w-1/4 flex items-center justify-end gap-5 text-xs font-bold text-slate-800">
+            <div className="flex-1 flex items-center justify-end gap-3 sm:gap-5 text-xs font-bold text-slate-800">
+              <LangSwitch />
+
               {/* Soporte ? */}
               <a
-                href="https://wa.me/34635016253?text=Hola,%20necesito%20soporte%20o%20información%20sobre%20un%20alquiler"
+                href={`https://wa.me/34635016253?text=${encodeURIComponent(t("Bonjour, j'ai besoin d'aide pour une location", "Hola, necesito soporte o información sobre un alquiler", "Hello, I need help with a rental"))}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="hidden sm:flex items-center gap-1.5 hover:text-prime-600 transition-colors"
               >
-                <span>Soporte</span>
+                <span>{t("Aide", "Soporte", "Support")}</span>
                 <HelpCircle className="w-4 h-4 text-slate-400 stroke-[2]" />
               </a>
 
@@ -83,7 +90,7 @@ export default function Header() {
                 href="/admin"
                 className="flex items-center gap-1.5 hover:text-prime-600 transition-colors"
               >
-                <span className="hidden sm:inline">Entrar</span>
+                <span className="hidden sm:inline">{t("Connexion", "Entrar", "Sign in")}</span>
                 <User className="w-4 h-4 text-slate-700 stroke-[2.2]" />
               </Link>
             </div>
@@ -110,7 +117,7 @@ export default function Header() {
                     COSTA<span className="text-prime-500">PRIME</span>CARS
                   </span>
                   <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest mt-0.5">
-                    Menú Principal
+                    {t("Menu principal", "Menú principal", "Main menu")}
                   </p>
                 </div>
 
@@ -126,7 +133,7 @@ export default function Header() {
               <div className="p-6 overflow-y-auto space-y-6">
                 <div>
                   <span className="text-[11px] font-black uppercase tracking-wider text-slate-400 block mb-3">
-                    Flota & Reservas
+                    {t("Flotte & réservations", "Flota & Reservas", "Fleet & bookings")}
                   </span>
                   <nav className="space-y-1">
                     <Link
@@ -138,11 +145,12 @@ export default function Header() {
                         <div className="p-2 bg-prime-50 text-prime-600 rounded-xl">
                           <Car className="w-4 h-4" />
                         </div>
-                        <span>Coches de Turismo & SUV</span>
+                        <span>{t("Voitures & SUV", "Coches de turismo & SUV", "Cars & SUVs")}</span>
                       </div>
                       <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-prime-500" />
                     </Link>
 
+                    {categories.luxury && (
                     <Link
                       href="/#ultra-premium"
                       onClick={() => setDrawerOpen(false)}
@@ -161,7 +169,9 @@ export default function Header() {
                       </div>
                       <ChevronRight className="w-4 h-4 text-prime-500" />
                     </Link>
+                    )}
 
+                    {categories.van && (
                     <Link
                       href="/#fleet-listing"
                       onClick={() => setDrawerOpen(false)}
@@ -171,11 +181,13 @@ export default function Header() {
                         <div className="p-2 bg-prime-50 text-prime-600 rounded-xl">
                           <Truck className="w-4 h-4" />
                         </div>
-                        <span>Furgonetas (9 Plazas & Carga)</span>
+                        <span>{t("Utilitaires (9 places & cargo)", "Furgonetas (9 plazas & carga)", "Vans (9 seats & cargo)")}</span>
                       </div>
                       <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-prime-500" />
                     </Link>
+                    )}
 
+                    {categories.boat && (
                     <Link
                       href="/#boats"
                       onClick={() => setDrawerOpen(false)}
@@ -194,12 +206,13 @@ export default function Header() {
                       </div>
                       <ChevronRight className="w-4 h-4 text-prime-500" />
                     </Link>
+                    )}
                   </nav>
                 </div>
 
                 <div>
                   <span className="text-[11px] font-black uppercase tracking-wider text-slate-400 block mb-3">
-                    Servicios
+                    {t("Services", "Servicios", "Services")}
                   </span>
                   <nav className="space-y-1">
                     <Link
@@ -211,7 +224,7 @@ export default function Header() {
                         <div className="p-2 bg-slate-100 text-slate-600 rounded-xl">
                           <Plane className="w-4 h-4" />
                         </div>
-                        <span>Entrega Aeropuerto de Málaga VIP</span>
+                        <span>{t("Livraison VIP aéroport de Malaga", "Entrega VIP Aeropuerto de Málaga", "VIP Malaga Airport delivery")}</span>
                       </div>
                       <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-prime-500" />
                     </Link>
@@ -225,7 +238,7 @@ export default function Header() {
                         <div className="p-2 bg-slate-100 text-slate-600 rounded-xl">
                           <ShieldCheck className="w-4 h-4" />
                         </div>
-                        <span>Seguros Todo Riesgo & Asistencia 24/7</span>
+                        <span>{t("Assurance tous risques & assistance 24/7", "Seguros a todo riesgo & asistencia 24/7", "Full insurance & 24/7 assistance")}</span>
                       </div>
                       <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-prime-500" />
                     </Link>
@@ -240,7 +253,7 @@ export default function Header() {
                   >
                     <div className="flex items-center gap-2.5">
                       <UserCog className="w-4 h-4 text-prime-500" />
-                      <span>Panel de Gestión (Admin)</span>
+                      <span>{t("Espace de gestion (admin)", "Panel de gestión (Admin)", "Management panel (Admin)")}</span>
                     </div>
                     <ExternalLink className="w-3.5 h-3.5 text-slate-400" />
                   </Link>
@@ -250,30 +263,30 @@ export default function Header() {
               {/* Footer */}
               <div className="p-6 border-t border-slate-100 bg-slate-50 space-y-3">
                 <span className="text-[11px] font-bold uppercase text-slate-500 block">
-                  Atención Telefónica 24/7 :
+                  {t("Assistance téléphonique 24/7 :", "Atención telefónica 24/7:", "24/7 phone support:")}
                 </span>
                 <div className="space-y-1.5 text-xs">
                   <a
                     href="tel:+34635016253"
                     className="flex items-center gap-2 font-bold text-slate-900 hover:text-prime-600"
                   >
-                    <span>🇪🇸</span> +34 635 01 62 53 (España)
+                    <span>🇪🇸</span> +34 635 01 62 53 ({t("Espagne", "España", "Spain")})
                   </a>
                   <a
                     href="tel:+32475416487"
                     className="flex items-center gap-2 font-bold text-slate-900 hover:text-prime-600"
                   >
-                    <span>🇧🇪</span> +32 475 41 64 87 (Bélgica)
+                    <span>🇧🇪</span> +32 475 41 64 87 ({t("Belgique", "Bélgica", "Belgium")})
                   </a>
                 </div>
 
                 <a
-                  href="https://wa.me/34635016253?text=Hola,%20quisiera%20reservar%20un%20vehiculo"
+                  href={`https://wa.me/34635016253?text=${encodeURIComponent(t("Bonjour, je voudrais réserver un véhicule", "Hola, quisiera reservar un vehículo", "Hello, I would like to book a vehicle"))}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-full flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#20ba59] text-white py-3 rounded-xl font-bold text-xs shadow-sm transition-transform active:scale-98"
                 >
-                  <span>Chatear por WhatsApp Directo</span>
+                  <span>{t("Discuter sur WhatsApp", "Chatear por WhatsApp", "Chat on WhatsApp")}</span>
                 </a>
               </div>
             </div>

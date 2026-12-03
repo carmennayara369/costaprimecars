@@ -1,8 +1,10 @@
 'use client';
 
+import { useCategories } from '@/lib/categories';
+import { useI18n } from '@/lib/i18n';
 import React, { useState, useMemo } from 'react';
 import { SeasonConfig, Vehicle } from '@/types';
-import VehicleCard from './VehicleCard';
+import ShowcaseCard from './ShowcaseCard';
 import { DEFAULT_SEASON_CONFIG } from '@/lib/pricing';
 import { SlidersHorizontal, Sparkles } from 'lucide-react';
 
@@ -25,6 +27,8 @@ export default function FleetSection({
   pickupLocation = 'malaga-airport',
   dropoffLocation = 'malaga-airport',
 }: FleetSectionProps) {
+  const categories = useCategories();
+  const { t } = useI18n();
   const [filterCategory, setFilterCategory] = useState<string>('all');
   const [filterType, setFilterType] = useState<string>('all');
 
@@ -59,10 +63,10 @@ export default function FleetSection({
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
           <div>
             <h2 className="text-2xl font-black text-slate-900 tracking-tight">
-              Flota de Vehículos, Supercars & Barcos
+              {t("Véhicules, supercars & bateaux", "Flota de vehículos, supercars & barcos", "Vehicles, supercars & boats")}
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
-              {filteredVehicles.length} opciones disponibles para tus fechas
+              {filteredVehicles.length} {t("offres disponibles pour vos dates", "opciones disponibles para tus fechas", "options available for your dates")}
             </p>
           </div>
 
@@ -80,10 +84,11 @@ export default function FleetSection({
                   : 'border-slate-200 text-slate-700 bg-white hover:border-slate-300'
               }`}
             >
-              ↓ Todos
+              {t("↓ Tous", "↓ Todos", "↓ All")}
             </button>
 
             {/* Bouton Ultra Premium & Supercars */}
+            {categories.luxury && (
             <button
               onClick={() => setFilterCategory('ultra_premium')}
               className={`px-4 py-2.5 rounded-xl text-xs font-black transition-all border flex items-center gap-1.5 cursor-pointer ${
@@ -95,8 +100,10 @@ export default function FleetSection({
               <Sparkles className="w-3.5 h-3.5" />
               <span>Ultra Premium & Supercars</span>
             </button>
+            )}
 
             {/* Bouton Turismos & SUV (les 13 voitures classiques du parc) */}
+            {categories.car && (
             <button
               onClick={() => {
                 setFilterCategory('standard');
@@ -108,10 +115,12 @@ export default function FleetSection({
                   : 'border-slate-200 text-slate-700 bg-white hover:border-slate-300'
               }`}
             >
-              Parc Auto (13)
+              {t("Voitures", "Turismos", "Cars")} ({initialVehicles.filter((v) => v.type === 'car' && v.category !== 'ultra_premium').length})
             </button>
+            )}
 
             {/* Bouton Cabriolets */}
+            {categories.cabrio && (
             <button
               onClick={() => {
                 setFilterCategory('cabrio');
@@ -123,10 +132,12 @@ export default function FleetSection({
                   : 'border-slate-200 text-slate-700 bg-white hover:border-slate-300'
               }`}
             >
-              ☀️ Cabriolets
+              {t("☀️ Cabriolets", "☀️ Descapotables", "☀️ Convertibles")}
             </button>
+            )}
 
             {/* Bouton SUV & 7 Places */}
+            {categories.suv && (
             <button
               onClick={() => {
                 setFilterCategory('suv');
@@ -138,10 +149,12 @@ export default function FleetSection({
                   : 'border-slate-200 text-slate-700 bg-white hover:border-slate-300'
               }`}
             >
-              SUV & 7 Plazas
+              {t("SUV & 7 places", "SUV & 7 plazas", "SUV & 7 seats")}
             </button>
+            )}
 
             {/* Bouton Furgonetas */}
+            {categories.van && (
             <button
               onClick={() => {
                 setFilterCategory('vans');
@@ -153,10 +166,12 @@ export default function FleetSection({
                   : 'border-slate-200 text-slate-700 bg-white hover:border-slate-300'
               }`}
             >
-              Furgonetas (9 Plazas)
+              {t("Utilitaires (9 places)", "Furgonetas (9 plazas)", "Vans (9 seats)")}
             </button>
+            )}
 
             {/* Bouton Barcos */}
+            {categories.boat && (
             <button
               onClick={() => {
                 setFilterCategory('boats');
@@ -170,6 +185,7 @@ export default function FleetSection({
             >
               🚤 Yacht Cranchi 44T
             </button>
+            )}
 
             {/* Bouton Icône Filtres */}
             <button
@@ -177,7 +193,7 @@ export default function FleetSection({
                 setFilterCategory('all');
                 setFilterType('all');
               }}
-              title="Réinitialiser les filtres"
+              title={t("Réinitialiser les filtres", "Restablecer filtros", "Reset filters")}
               className="p-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 hover:border-slate-400 hover:text-slate-900 shadow-sm transition-all cursor-pointer"
             >
               <SlidersHorizontal className="w-4 h-4 stroke-[2]" />
@@ -185,10 +201,10 @@ export default function FleetSection({
           </div>
         </div>
 
-        {/* LISTE DES CARTES VÉHICULES (Format Ligne Horizontale comme Solo Rent a Car) */}
-        <div className="space-y-4">
+        {/* Grille vitrine : le détail est sur la fiche du véhicule */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-10">
           {filteredVehicles.map((vehicle) => (
-            <VehicleCard
+            <ShowcaseCard
               key={vehicle.id}
               vehicle={vehicle}
               seasonConfig={seasonConfig}

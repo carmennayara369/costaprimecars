@@ -1,5 +1,6 @@
 'use client';
 
+import { useI18n } from '@/lib/i18n';
 import React, { useState } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
@@ -17,6 +18,7 @@ export default function HomeClientInteractive({
   vehicles,
   seasonConfig,
 }: HomeClientInteractiveProps) {
+  const { t } = useI18n();
   const router = useRouter();
   const today = new Date();
   const defaultStart = new Date(today.getTime() + 2 * 24 * 60 * 60 * 1000)
@@ -50,9 +52,9 @@ export default function HomeClientInteractive({
             {/* Colonne Gauche : Titre minimaliste percutant + Barre orange + 3 puces */}
             <div className="lg:col-span-6 space-y-4">
               <h1 className="text-4xl sm:text-5xl lg:text-[3.6rem] font-black tracking-tight text-slate-900 leading-[1.08]">
-                Alquiler de
+                {t("Location de", "Alquiler de", "Car rental")}
                 <br />
-                coches
+                {t("voitures", "coches", "in")}
                 <br />
                 Málaga | Marbella
                 <br />| Benalmádena
@@ -63,15 +65,15 @@ export default function HomeClientInteractive({
               <ul className="space-y-2.5 text-sm sm:text-base font-semibold text-slate-700">
                 <li className="flex items-center gap-2">
                   <span className="text-slate-400 font-bold">•</span>
-                  <span>Seguro a todo riesgo sin franquicia</span>
+                  <span>{t("Assurance tous risques sans franchise", "Seguro a todo riesgo sin franquicia", "Full insurance with no excess")}</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <span className="text-slate-400 font-bold">•</span>
-                  <span>Kilometraje ilimitado</span>
+                  <span>{t("Kilométrage illimité", "Kilometraje ilimitado", "Unlimited mileage")}</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <span className="text-slate-400 font-bold">•</span>
-                  <span>Aceptamos tarjetas de débito</span>
+                  <span>{t("Cartes de débit acceptées", "Aceptamos tarjetas de débito", "Debit cards accepted")}</span>
                 </li>
               </ul>
             </div>
@@ -82,7 +84,7 @@ export default function HomeClientInteractive({
                 <div className="relative w-full max-w-[540px] aspect-[16/9]">
                   <Image
                     src="/assets/hero_car_orange.png"
-                    alt="Audi Q3 Costa Prime Cars - Alquiler de coches Málaga"
+                    alt={t("Audi Q3 Costa Prime Cars - Location de voitures à Malaga", "Audi Q3 Costa Prime Cars - Alquiler de coches Málaga", "Audi Q3 Costa Prime Cars - Malaga car rental")}
                     fill
                     sizes="(max-width: 768px) 100vw, 540px"
                     priority

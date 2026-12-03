@@ -112,7 +112,7 @@ export default function FleetAdminPage() {
 
   const handleStatusChange = async (
     id: string,
-    newStatus: 'available' | 'rented' | 'maintenance'
+    newStatus: Vehicle['status']
   ) => {
     try {
       const res = await fetch(`/api/vehicles/${id}`, {
@@ -533,6 +533,7 @@ export default function FleetAdminPage() {
                       <option value="available">🟢 Disponible à la réservation</option>
                       <option value="rented">🔵 En cours de location</option>
                       <option value="maintenance">🟠 En révision / Maintenance</option>
+                      <option value="hidden">⚪ Masqué du site</option>
                     </select>
                   </div>
                 </div>

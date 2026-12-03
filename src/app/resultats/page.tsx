@@ -1,3 +1,4 @@
+import { visibleVehicles } from '@/lib/catalog';
 import React from 'react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
@@ -35,7 +36,7 @@ export default async function ResultsPage({
       <ResultsList
         // Une nouvelle recherche réinitialise le formulaire et les filtres
         key={JSON.stringify(search)}
-        vehicles={getAllVehicles()}
+        vehicles={visibleVehicles(getAllVehicles())}
         seasonConfig={getSeasonConfig()}
         search={search}
       />

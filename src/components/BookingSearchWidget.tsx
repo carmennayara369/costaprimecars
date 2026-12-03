@@ -1,5 +1,7 @@
 'use client';
 
+import { useCategories } from '@/lib/categories';
+import { useI18n } from '@/lib/i18n';
 import React, { useState } from 'react';
 import { LOCATIONS } from '@/lib/data';
 import { VehicleType } from '@/types';
@@ -17,6 +19,8 @@ interface SearchWidgetProps {
 }
 
 export default function BookingSearchWidget({ onSearch }: SearchWidgetProps) {
+  const categories = useCategories();
+  const { t, d } = useI18n();
   const today = new Date();
   const defaultStart = new Date(today.getTime() + 2 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
   const defaultEnd = new Date(today.getTime() + 9 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
@@ -68,10 +72,11 @@ export default function BookingSearchWidget({ onSearch }: SearchWidgetProps) {
           }`}
         >
           <Car className="w-4 h-4" />
-          <span>TURISMOS</span>
+          <span>{t("VOITURES", "TURISMOS", "CARS")}</span>
         </button>
 
         {/* Tab: Ultra Premium & Supercars */}
+        {categories.luxury && (
         <a
           href="#ultra-premium"
           className="flex items-center gap-2 pb-2 text-xs sm:text-sm font-black tracking-wider uppercase transition-all border-b-2 border-transparent hover:border-prime-500 text-slate-700 hover:text-prime-600 -mb-[14px] cursor-pointer whitespace-nowrap"
@@ -82,8 +87,10 @@ export default function BookingSearchWidget({ onSearch }: SearchWidgetProps) {
             VIP
           </span>
         </a>
+        )}
 
         {/* Tab: Industriales */}
+        {categories.van && (
         <button
           type="button"
           onClick={() => {
@@ -97,10 +104,12 @@ export default function BookingSearchWidget({ onSearch }: SearchWidgetProps) {
           }`}
         >
           <Truck className="w-4 h-4" />
-          <span>INDUSTRIALES</span>
+          <span>{t("UTILITAIRES", "INDUSTRIALES", "VANS")}</span>
         </button>
+        )}
 
         {/* Tab: Barcos */}
+        {categories.boat && (
         <button
           type="button"
           onClick={() => {
@@ -120,6 +129,7 @@ export default function BookingSearchWidget({ onSearch }: SearchWidgetProps) {
             2020
           </span>
         </button>
+        )}
       </div>
 
       {/* 2. FORM ROW (Lugar, Recogida, Devolución, Botón Mostrar ofertas) */}
@@ -128,7 +138,7 @@ export default function BookingSearchWidget({ onSearch }: SearchWidgetProps) {
           {/* Col 1: Lugar de recogida/devolución */}
           <div className="md:col-span-4 space-y-1">
             <label className="text-[11px] sm:text-xs font-semibold text-slate-400 block">
-              Lugar de recogida/devolución
+              {t("Lieu de prise en charge et de retour", "Lugar de recogida/devolución", "Pick-up and drop-off location")}
             </label>
             <div className="relative">
               <select
@@ -138,7 +148,7 @@ export default function BookingSearchWidget({ onSearch }: SearchWidgetProps) {
               >
                 {LOCATIONS.filter((l) => (activeType === 'boat' ? l.type === 'port' : true)).map((loc) => (
                   <option key={loc.id} value={loc.id}>
-                    {loc.name}
+                    {d(loc.name)}
                   </option>
                 ))}
               </select>
@@ -149,7 +159,7 @@ export default function BookingSearchWidget({ onSearch }: SearchWidgetProps) {
           {/* Col 2: Fecha/hora de recogida */}
           <div className="md:col-span-3 space-y-1">
             <label className="text-[11px] sm:text-xs font-semibold text-slate-400 block">
-              Fecha/hora de recogida
+              {t("Date et heure de départ", "Fecha/hora de recogida", "Pick-up date/time")}
             </label>
             <div className="flex items-center gap-1.5 bg-slate-50/80 hover:bg-slate-100/70 border border-slate-200/80 rounded-xl px-3 py-1.5 focus-within:ring-2 focus-within:ring-prime-500 focus-within:bg-white transition-all">
               <input
@@ -178,7 +188,7 @@ export default function BookingSearchWidget({ onSearch }: SearchWidgetProps) {
           {/* Col 3: Fecha/hora de devolución */}
           <div className="md:col-span-3 space-y-1">
             <label className="text-[11px] sm:text-xs font-semibold text-slate-400 block">
-              Fecha/hora de devolución
+              {t("Date et heure de retour", "Fecha/hora de devolución", "Drop-off date/time")}
             </label>
             <div className="flex items-center gap-1.5 bg-slate-50/80 hover:bg-slate-100/70 border border-slate-200/80 rounded-xl px-3 py-1.5 focus-within:ring-2 focus-within:ring-prime-500 focus-within:bg-white transition-all">
               <input
@@ -210,7 +220,7 @@ export default function BookingSearchWidget({ onSearch }: SearchWidgetProps) {
               type="submit"
               className="w-full h-[46px] flex items-center justify-center bg-prime-500 hover:bg-prime-600 active:scale-[0.98] text-white font-extrabold text-sm tracking-wide rounded-xl shadow-md shadow-prime-500/25 transition-all cursor-pointer"
             >
-              Mostrar ofertas
+              {t("Voir les offres", "Mostrar ofertas", "Show offers")}
             </button>
           </div>
         </div>
@@ -224,12 +234,12 @@ export default function BookingSearchWidget({ onSearch }: SearchWidgetProps) {
               onChange={(e) => setSameLocation(e.target.checked)}
               className="w-4 h-4 rounded text-prime-500 focus:ring-prime-500 border-slate-300 accent-prime-500 cursor-pointer"
             />
-            <span>Devolución en la misma oficina</span>
+            <span>{t("Retour au même lieu", "Devolución en la misma oficina", "Return to the same location")}</span>
           </label>
 
           {pickupLocation === 'malaga-airport' && (
             <span className="text-[11px] font-bold text-emerald-600 flex items-center gap-1">
-              ✓ Entrega directa VIP en la terminal del aeropuerto sin colas
+              {t("✓ Livraison VIP au terminal de l’aéroport, sans file", "✓ Entrega VIP en la terminal del aeropuerto sin colas", "✓ VIP delivery at the airport terminal, no queues")}
             </span>
           )}
         </div>
@@ -238,7 +248,7 @@ export default function BookingSearchWidget({ onSearch }: SearchWidgetProps) {
         {!sameLocation && activeType !== 'boat' && (
           <div className="pt-2 animate-fadeIn">
             <label className="text-[11px] font-semibold text-slate-500 block mb-1">
-              Lugar de devolución diferente
+              {t("Autre lieu de retour", "Lugar de devolución diferente", "Different drop-off location")}
             </label>
             <div className="relative max-w-md">
               <select
@@ -248,7 +258,7 @@ export default function BookingSearchWidget({ onSearch }: SearchWidgetProps) {
               >
                 {LOCATIONS.filter((l) => l.type !== 'port').map((loc) => (
                   <option key={loc.id} value={loc.id}>
-                    {loc.name}
+                    {d(loc.name)}
                   </option>
                 ))}
               </select>

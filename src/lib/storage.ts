@@ -338,7 +338,7 @@ export function updateBooking(id: string, updates: Partial<Booking>): Booking | 
 export function checkVehicleAvailability(vehicleId: string, startDate: string, endDate: string): boolean {
   const db = getDatabase();
   const vehicle = db.vehicles.find((v) => v.id === vehicleId);
-  if (!vehicle || vehicle.status === 'maintenance') return false;
+  if (!vehicle || vehicle.status === 'maintenance' || vehicle.status === 'hidden') return false;
 
   const start = new Date(startDate).getTime();
   const end = new Date(endDate).getTime();

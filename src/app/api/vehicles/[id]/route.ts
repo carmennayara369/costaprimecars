@@ -5,7 +5,7 @@ import { getVehicleById, updateVehicle, deleteVehicle, getSeasonConfig } from '@
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const vehicle = getVehicleById(id);
-  if (!vehicle) {
+  if (!vehicle || (vehicle.status === 'hidden' && (await requireAdmin(request)))) {
     return NextResponse.json({ success: false, error: 'Véhicule non trouvé' }, { status: 404 });
   }
   return NextResponse.json({ success: true, vehicle, seasonConfig: getSeasonConfig() });

@@ -67,7 +67,7 @@ export interface Vehicle {
   portLocation?: string;
   // Disponibilité & État
   features: string[];
-  status: 'available' | 'rented' | 'maintenance';
+  status: 'available' | 'rented' | 'maintenance' | 'hidden';
   registrationNumber?: string;
 }
 

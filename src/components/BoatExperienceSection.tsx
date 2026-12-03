@@ -1,5 +1,6 @@
 'use client';
 
+import { useI18n } from '@/lib/i18n';
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { Vehicle } from '@/types';
@@ -45,6 +46,7 @@ const FALLBACK_PHOTOS = [
 ];
 
 export default function BoatExperienceSection({ yacht }: BoatExperienceSectionProps) {
+  const { t, d } = useI18n();
   const photos = yacht?.gallery && yacht.gallery.length > 0 ? yacht.gallery : FALLBACK_PHOTOS;
   const [activeIdx, setActiveIdx] = useState(0);
   const [formula, setFormula] = useState<CharterFormula>('4h');
@@ -58,7 +60,7 @@ export default function BoatExperienceSection({ yacht }: BoatExperienceSectionPr
 
   const bookHref = `/book/${yachtId}?formula=${formula}&pickup=marbella-puerto-banus&dropoff=marbella-puerto-banus&days=1`;
   const whatsappUrl = `https://wa.me/34635016253?text=${encodeURIComponent(
-    `Hola Costa Prime Cars, quisiera reservar el Yacht Cranchi 44 (${CHARTER_FORMULA_INFO[formula].label}) - ${selectedPrice}€.`
+    `${t("Bonjour Costa Prime Cars, je voudrais réserver le yacht Cranchi 44", "Hola Costa Prime Cars, quisiera reservar el Yacht Cranchi 44", "Hello Costa Prime Cars, I would like to book the Cranchi 44 yacht")} (${d(CHARTER_FORMULA_INFO[formula].label)}) - ${selectedPrice}€.`
   )}`;
 
   return (
@@ -86,7 +88,7 @@ export default function BoatExperienceSection({ yacht }: BoatExperienceSectionPr
                 <span className="block text-lg font-black text-slate-900">
                   {yacht?.seats || 11}
                 </span>
-                <span className="text-[10px] font-bold uppercase text-slate-400">Invités</span>
+                <span className="text-[10px] font-bold uppercase text-slate-400">{t("Invités", "Invitados", "Guests")}</span>
               </div>
               <div className="bg-[#f8f9fa] border border-slate-200/80 rounded-2xl p-3.5 text-center">
                 <Ruler className="w-5 h-5 text-prime-500 mx-auto mb-1" />
@@ -94,7 +96,7 @@ export default function BoatExperienceSection({ yacht }: BoatExperienceSectionPr
                   {yacht?.lengthMeters || 13.4} m
                 </span>
                 <span className="text-[10px] font-bold uppercase text-slate-400">
-                  Longueur
+                  {t("Longueur", "Eslora", "Length")}
                 </span>
               </div>
               <div className="bg-[#f8f9fa] border border-slate-200/80 rounded-2xl p-3.5 text-center">
@@ -107,14 +109,14 @@ export default function BoatExperienceSection({ yacht }: BoatExperienceSectionPr
               <div className="bg-[#f8f9fa] border border-slate-200/80 rounded-2xl p-3.5 text-center">
                 <BedDouble className="w-5 h-5 text-prime-500 mx-auto mb-1" />
                 <span className="block text-lg font-black text-slate-900">2</span>
-                <span className="text-[10px] font-bold uppercase text-slate-400">Cabines</span>
+                <span className="text-[10px] font-bold uppercase text-slate-400">{t("Cabines", "Camarotes", "Cabins")}</span>
               </div>
             </div>
 
             {/* Choix de la formule */}
             <div className="space-y-3">
               <span className="text-xs font-black uppercase tracking-wider text-slate-500 block">
-                Choisissez votre formule
+                {t("Choisissez votre formule", "Elige tu fórmula", "Choose your package")}
               </span>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {(['4h', '8h'] as CharterFormula[]).map((f) => {
@@ -133,35 +135,35 @@ export default function BoatExperienceSection({ yacht }: BoatExperienceSectionPr
                     >
                       <div className="flex items-baseline justify-between gap-2">
                         <span className="text-sm font-black text-slate-900">
-                          {f === '4h' ? '4 heures' : '8 heures'}
+                          {f === '4h' ? t("4 heures", "4 horas", "4 hours") : t("8 heures", "8 horas", "8 hours")}
                         </span>
                         <span className="text-2xl font-black text-prime-500">{price}€</span>
                       </div>
                       <p className="text-xs text-slate-500 mt-1">
-                        {CHARTER_FORMULA_INFO[f].label}
+                        {d(CHARTER_FORMULA_INFO[f].label)}
                       </p>
                       <p className="text-[11px] font-semibold text-emerald-600 mt-1">
-                        {CHARTER_FORMULA_INFO[f].subtitle}
+                        {d(CHARTER_FORMULA_INFO[f].subtitle)}
                       </p>
                     </button>
                   );
                 })}
               </div>
               <p className="text-[11px] text-slate-400">
-                Heure supplémentaire de carburant au-delà du forfait : {rates.extraFuelPerHour}€ / h.
+                {t("Heure supplémentaire de carburant au-delà du forfait :", "Hora extra de carburante fuera del forfait:", "Extra fuel hour beyond the package:")} {rates.extraFuelPerHour}€ / h.
               </p>
             </div>
 
             {/* Inclus */}
             <div className="bg-[#f8f9fa] border border-slate-200/80 rounded-2xl p-5">
               <span className="text-xs font-black uppercase tracking-wider text-slate-500 block mb-3">
-                Tout est inclus
+                {t("Tout est inclus", "Todo incluido", "Everything included")}
               </span>
               <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 text-xs font-semibold text-slate-700">
                 {CHARTER_INCLUDED.map((item) => (
                   <li key={item} className="flex items-start gap-2">
                     <Check className="w-3.5 h-3.5 text-prime-500 shrink-0 mt-0.5 stroke-[3]" />
-                    <span>{item}</span>
+                    <span>{d(item)}</span>
                   </li>
                 ))}
               </ul>
@@ -170,14 +172,13 @@ export default function BoatExperienceSection({ yacht }: BoatExperienceSectionPr
                 <div className="flex items-start gap-2">
                   <Waves className="w-4 h-4 text-prime-500 shrink-0 mt-0.5" />
                   <span className="text-slate-600">
-                    <strong className="text-slate-900">Extra :</strong> location de Jet Ski en
-                    option
+                    <strong className="text-slate-900">Extra :</strong> {t("location de Jet Ski en option", "alquiler de moto de agua opcional", "optional jet ski rental")}
                   </span>
                 </div>
                 <div className="flex items-start gap-2">
                   <UtensilsCrossed className="w-4 h-4 text-prime-500 shrink-0 mt-0.5" />
                   <span className="text-slate-600">
-                    <strong className="text-slate-900">Extra :</strong> service traiteur à bord
+                    <strong className="text-slate-900">Extra :</strong> {t("service traiteur à bord", "servicio de catering a bordo", "on-board catering")}
                   </span>
                 </div>
               </div>
@@ -188,13 +189,13 @@ export default function BoatExperienceSection({ yacht }: BoatExperienceSectionPr
               <div className="flex items-center justify-between gap-3">
                 <div>
                   <span className="text-[11px] font-bold uppercase text-slate-400 block">
-                    Formule {formula === '4h' ? '4 heures' : '8 heures'}
+                    {formula === '4h' ? t("Formule 4 heures", "Fórmula 4 horas", "4-hour package") : t("Formule 8 heures", "Fórmula 8 horas", "8-hour package")}
                   </span>
                   <span className="text-3xl font-black text-slate-900">{selectedPrice}€</span>
                 </div>
                 <div className="text-right">
                   <span className="text-[11px] font-bold uppercase text-slate-400 block">
-                    Acompte {rates.depositPercent} % à la réservation
+                    {t("Acompte à la réservation :", "Señal al reservar:", "Deposit on booking:")} {rates.depositPercent} %
                   </span>
                   <span className="text-xl font-black text-prime-500">{depositNow}€</span>
                 </div>
@@ -203,7 +204,7 @@ export default function BoatExperienceSection({ yacht }: BoatExperienceSectionPr
               <div className="flex items-center gap-2 text-[11px] text-slate-500">
                 <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
                 <span>
-                  Versez l’acompte pour garantir votre date. Le solde est réglé avant le départ.
+                  {t("Versez l’acompte pour garantir votre date. Le solde est réglé avant le départ.", "Abona la señal para garantizar tu fecha. El resto se paga antes de la salida.", "Pay the deposit to secure your date. The balance is due before departure.")}
                 </span>
               </div>
 
@@ -212,7 +213,7 @@ export default function BoatExperienceSection({ yacht }: BoatExperienceSectionPr
                   href={bookHref}
                   className="flex-1 min-w-[200px] inline-flex items-center justify-center gap-2 bg-prime-500 hover:bg-prime-600 text-white font-black text-sm uppercase tracking-wider px-6 py-3.5 rounded-xl shadow-md shadow-prime-500/25 transition-all active:scale-95"
                 >
-                  <span>Reservar ahora</span>
+                  <span>{t("Réserver", "Reservar ahora", "Book now")}</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
                 <a
@@ -232,7 +233,7 @@ export default function BoatExperienceSection({ yacht }: BoatExperienceSectionPr
             <div className="rounded-3xl overflow-hidden border border-slate-200 shadow-lg relative aspect-[16/11] bg-white">
               <img
                 src={photos[activeIdx]}
-                alt={`Yacht Cranchi 44 - ${PHOTO_CAPTIONS[activeIdx] || ''}`}
+                alt={`Yacht Cranchi 44 - ${d(PHOTO_CAPTIONS[activeIdx])}`}
                 className={`w-full h-full ${
                   photos[activeIdx]?.includes('layout')
                     ? 'object-contain bg-white p-3'
@@ -243,7 +244,7 @@ export default function BoatExperienceSection({ yacht }: BoatExperienceSectionPr
               <button
                 type="button"
                 onClick={() => setActiveIdx((p) => (p === 0 ? photos.length - 1 : p - 1))}
-                aria-label="Photo précédente"
+                aria-label={t("Photo précédente", "Foto anterior", "Previous photo")}
                 className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 hover:bg-white text-slate-900 flex items-center justify-center shadow-md cursor-pointer"
               >
                 <ChevronLeft className="w-5 h-5 stroke-[2.5]" />
@@ -251,7 +252,7 @@ export default function BoatExperienceSection({ yacht }: BoatExperienceSectionPr
               <button
                 type="button"
                 onClick={() => setActiveIdx((p) => (p === photos.length - 1 ? 0 : p + 1))}
-                aria-label="Photo suivante"
+                aria-label={t("Photo suivante", "Foto siguiente", "Next photo")}
                 className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 hover:bg-white text-slate-900 flex items-center justify-center shadow-md cursor-pointer"
               >
                 <ChevronRight className="w-5 h-5 stroke-[2.5]" />
@@ -259,7 +260,7 @@ export default function BoatExperienceSection({ yacht }: BoatExperienceSectionPr
 
               <div className="absolute bottom-3 left-3 right-3 bg-white/90 backdrop-blur-md border border-slate-200/80 rounded-2xl px-4 py-2.5 flex items-center justify-between text-xs">
                 <span className="font-extrabold text-slate-900">
-                  {PHOTO_CAPTIONS[activeIdx] || `Vue ${activeIdx + 1}`}
+                  {d(PHOTO_CAPTIONS[activeIdx]) || `${activeIdx + 1}`}
                 </span>
                 <span className="font-bold text-prime-600">
                   {activeIdx + 1} / {photos.length}

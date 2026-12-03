@@ -1,3 +1,4 @@
+import { visibleVehicles } from '@/lib/catalog';
 import React from 'react';
 import Header from '@/components/Header';
 import HomeClientInteractive from '@/components/HomeClientInteractive';
@@ -9,7 +10,7 @@ import { getAllVehicles, getSeasonConfig } from '@/lib/storage';
 export const dynamic = 'force-dynamic';
 
 export default function HomePage() {
-  const vehicles = getAllVehicles();
+  const vehicles = visibleVehicles(getAllVehicles());
   const seasonConfig = getSeasonConfig();
   const mainYacht = vehicles.find((v) => v.type === 'boat');
 
@@ -19,7 +20,7 @@ export default function HomePage() {
 
       <HomeClientInteractive vehicles={vehicles} seasonConfig={seasonConfig} />
 
-      <BoatExperienceSection yacht={mainYacht} />
+      {mainYacht && <BoatExperienceSection yacht={mainYacht} />}
 
       <WhyUsSection />
 
