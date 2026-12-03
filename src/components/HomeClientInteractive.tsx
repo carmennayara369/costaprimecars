@@ -78,17 +78,17 @@ export default function HomeClientInteractive({
               </ul>
             </div>
 
-            {/* Colonne Droite : Conteneur arrondi clair avec voiture studio détourée */}
+            {/* Colonne Droite : Conteneur arrondi clair avec photo studio (fond blanc fondu dans le gris) */}
             <div className="lg:col-span-6 relative flex items-center justify-center">
               <div className="w-full bg-[#f8f9fa] border border-slate-100 rounded-3xl sm:rounded-[2.5rem] p-4 sm:p-8 flex items-center justify-center relative min-h-[260px] sm:min-h-[340px]">
                 <div className="relative w-full max-w-[540px] aspect-[16/9]">
                   <Image
-                    src="/assets/hero_car_orange.png"
-                    alt={t("Audi Q3 Costa Prime Cars - Location de voitures à Malaga", "Audi Q3 Costa Prime Cars - Alquiler de coches Málaga", "Audi Q3 Costa Prime Cars - Malaga car rental")}
+                    src="/assets/fleet/bmw-serie2-gc-grey.jpg"
+                    alt={t("BMW Série 2 Gran Coupé Costa Prime Cars - Location de voitures à Malaga", "BMW Serie 2 Gran Coupé Costa Prime Cars - Alquiler de coches Málaga", "BMW 2 Series Gran Coupé Costa Prime Cars - Malaga car rental")}
                     fill
                     sizes="(max-width: 768px) 100vw, 540px"
                     priority
-                    className="object-contain drop-shadow-lg"
+                    className="object-contain brightness-[1.01] mix-blend-multiply"
                   />
                 </div>
               </div>
