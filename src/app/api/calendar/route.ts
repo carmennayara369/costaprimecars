@@ -1,7 +1,11 @@
+import { requireAdmin } from '@/lib/auth';
 import { NextRequest, NextResponse } from 'next/server';
 import { getAllVehicles, getAllBookings } from '@/lib/storage';
 
 export async function GET(request: NextRequest) {
+  const denied = await requireAdmin(request);
+  if (denied) return denied;
+
   try {
     const { searchParams } = new URL(request.url);
     const vehicleType = searchParams.get('type') || 'all';

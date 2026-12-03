@@ -11,10 +11,19 @@ import {
   Users,
   ArrowLeft,
   Euro,
+  LogOut,
 } from 'lucide-react';
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+
+  // La page de connexion s'affiche sans la navigation du back-office
+  if (pathname === '/admin/login') return <>{children}</>;
+
+  const handleLogout = async () => {
+    await fetch('/api/admin/logout', { method: 'POST' });
+    window.location.assign('/admin/login');
+  };
 
   const navLinks = [
     {
@@ -122,6 +131,14 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             <ArrowLeft className="w-4 h-4" />
             <span>Voir le site public</span>
           </Link>
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="w-full flex items-center gap-2 text-xs font-bold text-slate-400 hover:text-white p-2 rounded-lg hover:bg-white/5 transition-colors"
+          >
+            <LogOut className="w-4 h-4" />
+            <span>Se déconnecter</span>
+          </button>
         </div>
       </aside>
 

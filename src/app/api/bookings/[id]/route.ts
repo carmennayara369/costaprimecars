@@ -1,8 +1,13 @@
+import { requireAdmin } from '@/lib/auth';
 import { NextRequest, NextResponse } from 'next/server';
 import { getBookingById, updateBooking, getVehicleById } from '@/lib/storage';
 
-export async function GET(request: NextRequest, { params }: { params: { id: string } }) {
-  const booking = getBookingById(params.id);
+export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const denied = await requireAdmin(request);
+  if (denied) return denied;
+
+  const booking = getBookingById(id);
   if (!booking) {
     return NextResponse.json({ success: false, error: 'Réservation non trouvée' }, { status: 404 });
   }
@@ -10,10 +15,14 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
   return NextResponse.json({ success: true, booking: { ...booking, vehicle } });
 }
 
-export async function PUT(request: NextRequest, { params }: { params: { id: string } }) {
+export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const denied = await requireAdmin(request);
+  if (denied) return denied;
+
   try {
     const body = await request.json();
-    const updated = updateBooking(params.id, body);
+    const updated = updateBooking(id, body);
     if (!updated) {
       return NextResponse.json({ success: false, error: 'Réservation non trouvée' }, { status: 404 });
     }
