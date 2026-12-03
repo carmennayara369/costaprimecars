@@ -1,25 +1,37 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
 import { Vehicle, VehicleType } from '@/types';
+import { buildDefaultSeasonalRates, getVehicleSeasonalRates } from '@/lib/pricing';
 import {
   Car,
   Truck,
   Anchor,
   Plus,
   Trash2,
-  CheckCircle,
-  Wrench,
-  AlertCircle,
   X,
   ExternalLink,
+  Sparkles,
+  Euro,
+  Check,
+  Pencil,
 } from 'lucide-react';
 
 export default function FleetAdminPage() {
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [loading, setLoading] = useState(true);
-  const [filterType, setFilterType] = useState<'all' | 'car' | 'van' | 'boat'>('all');
+  const [filterType, setFilterType] = useState<'all' | 'ultra_premium' | 'car' | 'van' | 'boat'>(
+    'all'
+  );
   const [modalOpen, setModalOpen] = useState(false);
+
+  // Édition rapide inline des tarifs sur une carte
+  const [editingPriceId, setEditingPriceId] = useState<string | null>(null);
+  const [editLow, setEditLow] = useState(0);
+  const [editMed, setEditMed] = useState(0);
+  const [editHigh, setEditHigh] = useState(0);
+  const [savingPriceId, setSavingPriceId] = useState<string | null>(null);
 
   // Formulaire d'ajout
   const [newName, setNewName] = useState('');
@@ -28,9 +40,13 @@ export default function FleetAdminPage() {
   const [newType, setNewType] = useState<VehicleType>('car');
   const [newCategory, setNewCategory] = useState('suv');
   const [newCategoryLabel, setNewCategoryLabel] = useState('SUV');
-  const [newPrice, setNewPrice] = useState(45);
+  const [newPriceLow, setNewPriceLow] = useState(45);
+  const [newPriceMed, setNewPriceMed] = useState(56);
+  const [newPriceHigh, setNewPriceHigh] = useState(70);
   const [newDeposit, setNewDeposit] = useState(300);
   const [newSeats, setNewSeats] = useState(5);
+  const [newHorsePower, setNewHorsePower] = useState<number | ''>('');
+  const [newColorLabel, setNewColorLabel] = useState('');
   const [newImage, setNewImage] = useState(
     'https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=1200&q=80'
   );
@@ -61,6 +77,39 @@ export default function FleetAdminPage() {
     fetchVehicles();
   }, []);
 
+  const openInlinePriceEditor = (v: Vehicle) => {
+    const rates = getVehicleSeasonalRates(v);
+    setEditingPriceId(v.id);
+    setEditLow(rates.low);
+    setEditMed(rates.medium);
+    setEditHigh(rates.high);
+  };
+
+  const saveInlinePrices = async (id: string) => {
+    setSavingPriceId(id);
+    try {
+      const seasonalPrices = {
+        low: Number(editLow),
+        medium: Number(editMed),
+        high: Number(editHigh),
+      };
+      const res = await fetch(`/api/vehicles/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ seasonalPrices, pricePerDay: seasonalPrices.low }),
+      });
+      const data = await res.json();
+      if (data.success && data.vehicle) {
+        setVehicles((prev) => prev.map((v) => (v.id === id ? data.vehicle : v)));
+        setEditingPriceId(null);
+      }
+    } catch {
+      alert('Erreur sauvegarde des tarifs');
+    } finally {
+      setSavingPriceId(null);
+    }
+  };
+
   const handleStatusChange = async (
     id: string,
     newStatus: 'available' | 'rented' | 'maintenance'
@@ -77,7 +126,7 @@ export default function FleetAdminPage() {
           prev.map((v) => (v.id === id ? { ...v, status: newStatus } : v))
         );
       }
-    } catch (err) {
+    } catch {
       alert('Erreur modification statut');
     }
   };
@@ -90,14 +139,26 @@ export default function FleetAdminPage() {
       if (data.success) {
         setVehicles((prev) => prev.filter((v) => v.id !== id));
       }
-    } catch (err) {
+    } catch {
       alert('Erreur suppression');
     }
+  };
+
+  const handleNewLowChange = (val: number) => {
+    setNewPriceLow(val);
+    const auto = buildDefaultSeasonalRates(val);
+    setNewPriceMed(auto.medium);
+    setNewPriceHigh(auto.high);
   };
 
   const handleAddSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
+      const seasonalPrices = {
+        low: Number(newPriceLow),
+        medium: Number(newPriceMed),
+        high: Number(newPriceHigh),
+      };
       const payload: any = {
         name: newName,
         brand: newBrand,
@@ -105,7 +166,8 @@ export default function FleetAdminPage() {
         type: newType,
         category: newCategory,
         categoryLabel: newCategoryLabel,
-        pricePerDay: Number(newPrice),
+        pricePerDay: seasonalPrices.low,
+        seasonalPrices,
         deposit: Number(newDeposit),
         seats: Number(newSeats),
         image: newImage,
@@ -124,6 +186,8 @@ export default function FleetAdminPage() {
         payload.transmission = newTransmission;
         payload.fuel = newFuel;
         payload.luggage = 3;
+        if (newHorsePower) payload.horsePower = Number(newHorsePower);
+        if (newColorLabel) payload.colorLabel = newColorLabel;
       }
 
       const res = await fetch('/api/vehicles', {
@@ -136,47 +200,70 @@ export default function FleetAdminPage() {
       if (data.success && data.vehicle) {
         setVehicles([data.vehicle, ...vehicles]);
         setModalOpen(false);
-        // Reset form
         setNewName('');
         setNewBrand('');
         setNewModel('');
+        setNewHorsePower('');
+        setNewColorLabel('');
       }
-    } catch (err) {
+    } catch {
       alert('Erreur création véhicule');
     }
   };
 
-  const filtered = vehicles.filter(
-    (v) => filterType === 'all' || v.type === filterType
-  );
+  const filtered = vehicles.filter((v) => {
+    if (filterType === 'all') return true;
+    if (filterType === 'ultra_premium') return v.category === 'ultra_premium';
+    if (filterType === 'car') return v.type === 'car' && v.category !== 'ultra_premium';
+    return v.type === filterType;
+  });
+
+  if (loading) {
+    return (
+      <div className="py-20 text-center">
+        <div className="w-10 h-10 border-4 border-prime-500 border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+        <p className="text-sm font-bold text-slate-600">Chargement de la flotte...</p>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6 max-w-7xl">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+      <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
         <div>
           <h1 className="text-3xl font-black text-slate-900 tracking-tight">
             Gestion du Parc (Flotte)
           </h1>
           <p className="text-sm text-slate-500 mt-1">
-            Gérez la disponibilité, les tarifs et l'entretien de vos voitures, utilitaires et bateaux.
+            Gérez la disponibilité, les tarifs des 3 saisons et l&apos;entretien de vos véhicules et bateaux.
           </p>
         </div>
 
-        <button
-          onClick={() => setModalOpen(true)}
-          className="flex items-center gap-2 bg-prime-500 hover:bg-prime-600 text-dark-900 font-black px-5 py-3 rounded-2xl text-xs uppercase tracking-wider shadow-md active:scale-95 transition-all"
-        >
-          <Plus className="w-4 h-4" />
-          <span>Ajouter à la Flotte</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <Link
+            href="/admin/pricing"
+            className="flex items-center gap-2 bg-white hover:bg-slate-50 text-slate-900 border border-slate-300 font-black px-4 py-3 rounded-2xl text-xs uppercase tracking-wider shadow-xs transition-all"
+          >
+            <Euro className="w-4 h-4 text-prime-500" />
+            <span>Grille Rapide 3 Saisons</span>
+          </Link>
+
+          <button
+            onClick={() => setModalOpen(true)}
+            className="flex items-center gap-2 bg-prime-500 hover:bg-prime-600 text-white font-black px-5 py-3 rounded-2xl text-xs uppercase tracking-wider shadow-md active:scale-95 transition-all cursor-pointer"
+          >
+            <Plus className="w-4 h-4" />
+            <span>Ajouter à la Flotte</span>
+          </button>
+        </div>
       </div>
 
       {/* Filter Tabs */}
-      <div className="flex gap-2 border-b border-slate-200 pb-3">
+      <div className="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
         <button
           onClick={() => setFilterType('all')}
-          className={`px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all ${
+          className={`px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
             filterType === 'all'
               ? 'bg-dark-900 text-white'
               : 'text-slate-600 hover:bg-slate-200'
@@ -185,21 +272,33 @@ export default function FleetAdminPage() {
           Tous ({vehicles.length})
         </button>
         <button
+          onClick={() => setFilterType('ultra_premium')}
+          className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all cursor-pointer ${
+            filterType === 'ultra_premium'
+              ? 'bg-prime-500 text-white shadow-sm'
+              : 'bg-prime-50 text-prime-700 hover:bg-prime-100 border border-prime-200'
+          }`}
+        >
+          <Sparkles className="w-3.5 h-3.5" />
+          Ultra Premium ({vehicles.filter((v) => v.category === 'ultra_premium').length})
+        </button>
+        <button
           onClick={() => setFilterType('car')}
-          className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all ${
+          className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
             filterType === 'car'
-              ? 'bg-prime-500 text-dark-900'
+              ? 'bg-prime-500 text-white'
               : 'text-slate-600 hover:bg-slate-200'
           }`}
         >
           <Car className="w-3.5 h-3.5" />
-          Voitures ({vehicles.filter((v) => v.type === 'car').length})
+          Voitures (
+          {vehicles.filter((v) => v.type === 'car' && v.category !== 'ultra_premium').length})
         </button>
         <button
           onClick={() => setFilterType('van')}
-          className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all ${
+          className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
             filterType === 'van'
-              ? 'bg-prime-500 text-dark-900'
+              ? 'bg-prime-500 text-white'
               : 'text-slate-600 hover:bg-slate-200'
           }`}
         >
@@ -208,7 +307,7 @@ export default function FleetAdminPage() {
         </button>
         <button
           onClick={() => setFilterType('boat')}
-          className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all ${
+          className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
             filterType === 'boat'
               ? 'bg-cyan-600 text-white'
               : 'text-slate-600 hover:bg-slate-200'
@@ -223,19 +322,25 @@ export default function FleetAdminPage() {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {filtered.map((vehicle) => {
           const isBoat = vehicle.type === 'boat';
+          const rates = getVehicleSeasonalRates(vehicle);
+          const isEditingPrice = editingPriceId === vehicle.id;
 
           return (
             <div
               key={vehicle.id}
-              className="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm flex flex-col justify-between"
+              className="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-xs flex flex-col justify-between"
             >
               <div>
                 {/* Image */}
-                <div className="relative h-44 w-full bg-slate-100">
+                <div className="relative h-44 w-full bg-white border-b border-slate-100">
                   <img
                     src={vehicle.image}
                     alt={vehicle.name}
-                    className="w-full h-full object-cover"
+                    className={`w-full h-full ${
+                      vehicle.image.startsWith('/assets/fleet/')
+                        ? 'object-contain p-2'
+                        : 'object-cover'
+                    }`}
                   />
                   <div className="absolute top-3 left-3 flex gap-1.5">
                     <span className="bg-dark-900/90 text-white text-[10px] font-bold px-2 py-0.5 rounded-full uppercase">
@@ -251,37 +356,172 @@ export default function FleetAdminPage() {
 
                 {/* Info */}
                 <div className="p-5 space-y-3">
-                  <div className="flex justify-between items-start">
-                    <div>
-                      <span className="text-[10px] uppercase font-bold text-prime-600">
-                        {vehicle.brand}
-                      </span>
-                      <h3 className="text-lg font-black text-slate-900 leading-tight">
-                        {vehicle.name}
-                      </h3>
-                    </div>
-                    <span className="text-xl font-black text-slate-900">
-                      {vehicle.pricePerDay}€
-                      <span className="text-xs text-slate-500 font-normal">/j</span>
+                  <div>
+                    <span className="text-[10px] uppercase font-bold text-prime-600">
+                      {vehicle.brand}
                     </span>
+                    <h3 className="text-lg font-black text-slate-900 leading-tight">
+                      {vehicle.name}
+                    </h3>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      {isBoat
+                        ? `${vehicle.lengthMeters}m • ${vehicle.enginePowerHp} CV • ${vehicle.seats} pers.`
+                        : `${vehicle.horsePower ? `${vehicle.horsePower} CV • ` : ''}${vehicle.seats} pl. • ${vehicle.transmission} • ${vehicle.colorLabel || vehicle.fuel}`}
+                    </p>
                   </div>
 
-                  <p className="text-xs text-slate-500">
-                    {isBoat
-                      ? `${vehicle.lengthMeters}m • ${vehicle.enginePowerHp} CV • ${vehicle.seats} pers. • ${vehicle.requiresLicense ? 'Permis requis' : 'Sans permis'}`
-                      : `${vehicle.seats} places • Boîte ${vehicle.transmission} • ${vehicle.fuel}`}
-                  </p>
+                  {/* Yacht Charter : formules 4h / 8h */}
+                  {vehicle.charterRates && (
+                    <div className="bg-prime-50/50 rounded-2xl p-3 border border-prime-200 space-y-2">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[10px] font-black uppercase tracking-wider text-slate-500">
+                          Formules Charter (tout inclus)
+                        </span>
+                        <Link
+                          href="/admin/pricing"
+                          className="text-[11px] font-bold text-prime-600 hover:text-prime-700 inline-flex items-center gap-1"
+                        >
+                          <Pencil className="w-3 h-3" />
+                          <span>Modifier</span>
+                        </Link>
+                      </div>
+                      <div className="grid grid-cols-2 gap-1.5 text-center">
+                        <div className="bg-white border border-prime-200/80 rounded-xl py-1.5">
+                          <span className="block text-[9px] font-bold text-prime-700 uppercase">
+                            4 heures
+                          </span>
+                          <span className="text-sm font-black text-slate-900">
+                            {vehicle.charterRates.fourHours}€
+                          </span>
+                        </div>
+                        <div className="bg-white border border-prime-200/80 rounded-xl py-1.5">
+                          <span className="block text-[9px] font-bold text-prime-700 uppercase">
+                            8 heures
+                          </span>
+                          <span className="text-sm font-black text-slate-900">
+                            {vehicle.charterRates.eightHours}€
+                          </span>
+                        </div>
+                      </div>
+                      <p className="text-[10px] text-slate-500">
+                        Acompte {vehicle.charterRates.depositPercent} % • Carburant extra{' '}
+                        {vehicle.charterRates.extraFuelPerHour}€/h
+                      </p>
+                    </div>
+                  )}
+
+                  {/* Tarifs 3 Saisons (Affichage ou Édition Inline) */}
+                  {!vehicle.charterRates && (
+                  <div className="bg-slate-50 rounded-2xl p-3 border border-slate-200/80 space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] font-black uppercase tracking-wider text-slate-500">
+                        Tarifs €/jour par saison
+                      </span>
+                      {!isEditingPrice && (
+                        <button
+                          type="button"
+                          onClick={() => openInlinePriceEditor(vehicle)}
+                          className="text-[11px] font-bold text-prime-600 hover:text-prime-700 inline-flex items-center gap-1 cursor-pointer"
+                        >
+                          <Pencil className="w-3 h-3" />
+                          <span>Modifier</span>
+                        </button>
+                      )}
+                    </div>
+
+                    {isEditingPrice ? (
+                      <div className="space-y-2">
+                        <div className="grid grid-cols-3 gap-1.5 text-center">
+                          <div>
+                            <span className="text-[9px] font-bold text-sky-700 block mb-0.5">
+                              ❄️ Basse
+                            </span>
+                            <input
+                              type="number"
+                              min={1}
+                              value={editLow}
+                              onChange={(e) => setEditLow(Number(e.target.value))}
+                              className="w-full bg-white border border-sky-300 rounded-lg px-2 py-1.5 text-xs font-black text-center"
+                            />
+                          </div>
+                          <div>
+                            <span className="text-[9px] font-bold text-amber-700 block mb-0.5">
+                              🌤️ Moyenne
+                            </span>
+                            <input
+                              type="number"
+                              min={1}
+                              value={editMed}
+                              onChange={(e) => setEditMed(Number(e.target.value))}
+                              className="w-full bg-white border border-amber-300 rounded-lg px-2 py-1.5 text-xs font-black text-center"
+                            />
+                          </div>
+                          <div>
+                            <span className="text-[9px] font-bold text-prime-700 block mb-0.5">
+                              ☀️ Haute
+                            </span>
+                            <input
+                              type="number"
+                              min={1}
+                              value={editHigh}
+                              onChange={(e) => setEditHigh(Number(e.target.value))}
+                              className="w-full bg-white border border-prime-300 rounded-lg px-2 py-1.5 text-xs font-black text-center"
+                            />
+                          </div>
+                        </div>
+
+                        <div className="flex gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => setEditingPriceId(null)}
+                            className="flex-1 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-[11px] font-bold cursor-pointer"
+                          >
+                            Annuler
+                          </button>
+                          <button
+                            type="button"
+                            disabled={savingPriceId === vehicle.id}
+                            onClick={() => saveInlinePrices(vehicle.id)}
+                            className="flex-1 py-1.5 rounded-lg bg-prime-500 hover:bg-prime-600 text-white text-[11px] font-black inline-flex items-center justify-center gap-1 cursor-pointer"
+                          >
+                            <Check className="w-3.5 h-3.5" />
+                            <span>Enregistrer</span>
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="grid grid-cols-3 gap-1.5 text-center">
+                        <div className="bg-sky-50 border border-sky-200/80 rounded-xl py-1.5 px-1">
+                          <span className="block text-[9px] font-bold text-sky-700 uppercase">
+                            ❄️ Basse
+                          </span>
+                          <span className="text-sm font-black text-slate-900">{rates.low}€</span>
+                        </div>
+                        <div className="bg-amber-50 border border-amber-200/80 rounded-xl py-1.5 px-1">
+                          <span className="block text-[9px] font-bold text-amber-700 uppercase">
+                            🌤️ Moy.
+                          </span>
+                          <span className="text-sm font-black text-slate-900">{rates.medium}€</span>
+                        </div>
+                        <div className="bg-prime-50 border border-prime-200/80 rounded-xl py-1.5 px-1">
+                          <span className="block text-[9px] font-bold text-prime-700 uppercase">
+                            ☀️ Haute
+                          </span>
+                          <span className="text-sm font-black text-slate-900">{rates.high}€</span>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                  )}
 
                   {/* Statut Selector */}
-                  <div className="pt-2 border-t border-slate-100">
+                  <div className="pt-1">
                     <label className="text-[10px] uppercase font-bold text-slate-400 block mb-1">
                       Statut dans le parc :
                     </label>
                     <select
                       value={vehicle.status}
-                      onChange={(e) =>
-                        handleStatusChange(vehicle.id, e.target.value as any)
-                      }
+                      onChange={(e) => handleStatusChange(vehicle.id, e.target.value as any)}
                       className={`w-full py-1.5 px-3 rounded-xl text-xs font-bold border outline-none cursor-pointer ${
                         vehicle.status === 'available'
                           ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
@@ -311,7 +551,7 @@ export default function FleetAdminPage() {
 
                 <button
                   onClick={() => handleDelete(vehicle.id)}
-                  className="text-rose-600 hover:text-rose-700 font-bold p-1 flex items-center gap-1 hover:bg-rose-50 rounded"
+                  className="text-rose-600 hover:text-rose-700 font-bold p-1 flex items-center gap-1 hover:bg-rose-50 rounded cursor-pointer"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                   <span>Supprimer</span>
@@ -328,7 +568,7 @@ export default function FleetAdminPage() {
           <div className="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl relative my-8">
             <button
               onClick={() => setModalOpen(false)}
-              className="absolute top-6 right-6 p-2 rounded-full hover:bg-slate-100 text-slate-500"
+              className="absolute top-6 right-6 p-2 rounded-full hover:bg-slate-100 text-slate-500 cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
@@ -337,7 +577,7 @@ export default function FleetAdminPage() {
               Ajouter un Véhicule ou Bateau au Parc
             </h3>
             <p className="text-xs text-slate-500 mb-6">
-              Remplissez les caractéristiques pour l'ajouter immédiatement au catalogue.
+              Définissez ses caractéristiques et ses tarifs pour les 3 saisons.
             </p>
 
             <form onSubmit={handleAddSubmit} className="space-y-4 text-xs font-semibold">
@@ -345,24 +585,37 @@ export default function FleetAdminPage() {
                 <div>
                   <label className="block text-slate-700 uppercase mb-1">Type de bien *</label>
                   <select
-                    value={newType}
+                    value={newCategory === 'ultra_premium' ? 'ultra_premium' : newType}
                     onChange={(e) => {
-                      const t = e.target.value as VehicleType;
-                      setNewType(t);
-                      if (t === 'boat') {
-                        setNewCategory('boat_motor');
-                        setNewCategoryLabel('Bateau Moteur');
-                      } else if (t === 'van') {
-                        setNewCategory('minivan_9seats');
-                        setNewCategoryLabel('Minivan 9 Places');
+                      const val = e.target.value;
+                      if (val === 'ultra_premium') {
+                        setNewType('car');
+                        setNewCategory('ultra_premium');
+                        setNewCategoryLabel('Supercar Ultra Premium');
+                        handleNewLowChange(650);
+                        setNewDeposit(3000);
                       } else {
-                        setNewCategory('suv');
-                        setNewCategoryLabel('SUV');
+                        const t = val as VehicleType;
+                        setNewType(t);
+                        if (t === 'boat') {
+                          setNewCategory('boat_motor');
+                          setNewCategoryLabel('Bateau Moteur');
+                          handleNewLowChange(290);
+                        } else if (t === 'van') {
+                          setNewCategory('minivan_9seats');
+                          setNewCategoryLabel('Minivan 9 Places');
+                          handleNewLowChange(69);
+                        } else {
+                          setNewCategory('suv');
+                          setNewCategoryLabel('SUV');
+                          handleNewLowChange(45);
+                        }
                       }
                     }}
                     className="w-full bg-slate-50 border rounded-xl p-2.5 font-bold"
                   >
                     <option value="car">🚗 Voiture de Tourisme</option>
+                    <option value="ultra_premium">✨ Supercar / Ultra Premium</option>
                     <option value="van">🚚 Utilitaire / Van 9 Places</option>
                     <option value="boat">🚤 Bateau de Plaisance</option>
                   </select>
@@ -375,7 +628,7 @@ export default function FleetAdminPage() {
                     required
                     value={newCategoryLabel}
                     onChange={(e) => setNewCategoryLabel(e.target.value)}
-                    placeholder="ex: SUV Familial, Semi-Rigide..."
+                    placeholder="ex: SUV Familial, Supercar V10..."
                     className="w-full bg-slate-50 border rounded-xl p-2.5"
                   />
                 </div>
@@ -389,7 +642,7 @@ export default function FleetAdminPage() {
                     required
                     value={newBrand}
                     onChange={(e) => setNewBrand(e.target.value)}
-                    placeholder="ex: Volkswagen, Jeanneau..."
+                    placeholder="ex: Lamborghini, Audi..."
                     className="w-full bg-slate-50 border rounded-xl p-2.5"
                   />
                 </div>
@@ -401,7 +654,7 @@ export default function FleetAdminPage() {
                     required
                     value={newModel}
                     onChange={(e) => setNewModel(e.target.value)}
-                    placeholder="ex: T-Roc R-Line 2024"
+                    placeholder="ex: Huracán EVO V10"
                     className="w-full bg-slate-50 border rounded-xl p-2.5"
                   />
                 </div>
@@ -414,24 +667,60 @@ export default function FleetAdminPage() {
                   required
                   value={newName}
                   onChange={(e) => setNewName(e.target.value)}
-                  placeholder="ex: Volkswagen T-Roc R-Line"
+                  placeholder="ex: Lamborghini Huracán Orange"
                   className="w-full bg-slate-50 border rounded-xl p-2.5"
                 />
               </div>
 
-              <div className="grid grid-cols-3 gap-3">
-                <div>
-                  <label className="block text-slate-700 uppercase mb-1">Prix / jour (€) *</label>
-                  <input
-                    type="number"
-                    required
-                    min={1}
-                    value={newPrice}
-                    onChange={(e) => setNewPrice(Number(e.target.value))}
-                    className="w-full bg-slate-50 border rounded-xl p-2.5 font-bold"
-                  />
+              {/* Tarifs des 3 Saisons */}
+              <div className="p-3.5 bg-slate-50 rounded-2xl border border-slate-200 space-y-2">
+                <span className="block text-[10px] font-black uppercase text-slate-600">
+                  Tarifs journaliers (€/jour) par saison *
+                </span>
+                <div className="grid grid-cols-3 gap-2.5">
+                  <div>
+                    <label className="block text-sky-700 uppercase text-[10px] mb-1">
+                      ❄️ Basse Saison
+                    </label>
+                    <input
+                      type="number"
+                      required
+                      min={1}
+                      value={newPriceLow}
+                      onChange={(e) => handleNewLowChange(Number(e.target.value))}
+                      className="w-full bg-white border border-sky-200 rounded-xl p-2 font-black"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-amber-700 uppercase text-[10px] mb-1">
+                      🌤️ Moyenne Saison
+                    </label>
+                    <input
+                      type="number"
+                      required
+                      min={1}
+                      value={newPriceMed}
+                      onChange={(e) => setNewPriceMed(Number(e.target.value))}
+                      className="w-full bg-white border border-amber-200 rounded-xl p-2 font-black"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-prime-700 uppercase text-[10px] mb-1">
+                      ☀️ Haute Saison
+                    </label>
+                    <input
+                      type="number"
+                      required
+                      min={1}
+                      value={newPriceHigh}
+                      onChange={(e) => setNewPriceHigh(Number(e.target.value))}
+                      className="w-full bg-white border border-prime-200 rounded-xl p-2 font-black"
+                    />
+                  </div>
                 </div>
+              </div>
 
+              <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-slate-700 uppercase mb-1">Caution / Dépôt (€)</label>
                   <input
@@ -529,13 +818,43 @@ export default function FleetAdminPage() {
                 </div>
               )}
 
+              {newCategory === 'ultra_premium' && (
+                <div className="p-4 bg-prime-50/70 rounded-2xl border border-prime-200 grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-prime-900 uppercase mb-1">Puissance (CV)</label>
+                    <input
+                      type="number"
+                      placeholder="ex: 640"
+                      value={newHorsePower}
+                      onChange={(e) =>
+                        setNewHorsePower(e.target.value ? Number(e.target.value) : '')
+                      }
+                      className="w-full bg-white border rounded-xl p-2"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-prime-900 uppercase mb-1">Couleur / Édition</label>
+                    <input
+                      type="text"
+                      placeholder="ex: Orange Arancio, Black Edition..."
+                      value={newColorLabel}
+                      onChange={(e) => setNewColorLabel(e.target.value)}
+                      className="w-full bg-white border rounded-xl p-2"
+                    />
+                  </div>
+                </div>
+              )}
+
               <div>
-                <label className="block text-slate-700 uppercase mb-1">URL Image (Photo HD) *</label>
+                <label className="block text-slate-700 uppercase mb-1">
+                  Chemin ou URL Image (Photo HD) *
+                </label>
                 <input
-                  type="url"
+                  type="text"
                   required
                   value={newImage}
                   onChange={(e) => setNewImage(e.target.value)}
+                  placeholder="/assets/ultra-premium/... ou https://..."
                   className="w-full bg-slate-50 border rounded-xl p-2.5 text-xs font-mono"
                 />
               </div>
@@ -544,13 +863,13 @@ export default function FleetAdminPage() {
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="flex-1 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold"
+                  className="flex-1 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold cursor-pointer"
                 >
                   Annuler
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 py-3 bg-prime-500 hover:bg-prime-600 text-dark-900 rounded-xl font-black uppercase tracking-wider"
+                  className="flex-1 py-3 bg-prime-500 hover:bg-prime-600 text-white rounded-xl font-black uppercase tracking-wider cursor-pointer"
                 >
                   Ajouter au Parc
                 </button>

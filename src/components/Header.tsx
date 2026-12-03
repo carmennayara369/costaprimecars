@@ -15,6 +15,7 @@ import {
   HelpCircle,
   User,
   ExternalLink,
+  Sparkles,
 } from 'lucide-react';
 
 export default function Header() {
@@ -143,6 +144,25 @@ export default function Header() {
                     </Link>
 
                     <Link
+                      href="/#ultra-premium"
+                      onClick={() => setDrawerOpen(false)}
+                      className="flex items-center justify-between p-3 rounded-2xl bg-prime-50/60 hover:bg-prime-50 font-bold text-slate-900 transition-colors group border border-prime-200/80"
+                    >
+                      <div className="flex items-center gap-3">
+                        <div className="p-2 bg-prime-500 text-white rounded-xl">
+                          <Sparkles className="w-4 h-4" />
+                        </div>
+                        <div>
+                          <span>Supercars & Ultra Premium</span>
+                          <span className="block text-[10px] text-prime-700 font-semibold">
+                            Lamborghini, Brabus, AMG & Audi RS
+                          </span>
+                        </div>
+                      </div>
+                      <ChevronRight className="w-4 h-4 text-prime-500" />
+                    </Link>
+
+                    <Link
                       href="/#fleet-listing"
                       onClick={() => setDrawerOpen(false)}
                       className="flex items-center justify-between p-3 rounded-2xl hover:bg-slate-50 font-bold text-slate-800 transition-colors group"
@@ -166,9 +186,9 @@ export default function Header() {
                           <Anchor className="w-4 h-4" />
                         </div>
                         <div>
-                          <span>Barcos en Puerto Marina</span>
+                          <span>Yacht Cranchi 44T (2020)</span>
                           <span className="block text-[10px] text-prime-700 font-semibold">
-                            Con o Sin Patrón
+                            Puerto Marina & Marbella • 14m
                           </span>
                         </div>
                       </div>

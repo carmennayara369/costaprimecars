@@ -1,12 +1,14 @@
 import fs from 'fs';
 import path from 'path';
-import { Vehicle, Booking, Customer } from '@/types';
+import { Vehicle, Booking, Customer, SeasonConfig, SeasonalRates, CharterRates } from '@/types';
 import { INITIAL_VEHICLES, INITIAL_BOOKINGS } from './data';
+import { DEFAULT_SEASON_CONFIG, getVehicleSeasonalRates } from './pricing';
 
 interface DatabaseSchema {
   vehicles: Vehicle[];
   bookings: Booking[];
   customers: Customer[];
+  seasonConfig?: SeasonConfig;
 }
 
 const DB_FILE = path.join(process.cwd(), 'data', 'db.json');
@@ -22,8 +24,12 @@ export function getDatabase(): DatabaseSchema {
   ensureDataDirectory();
   if (!fs.existsSync(DB_FILE)) {
     const initialDb: DatabaseSchema = {
-      vehicles: INITIAL_VEHICLES,
+      vehicles: INITIAL_VEHICLES.map((v) => ({
+        ...v,
+        seasonalPrices: getVehicleSeasonalRates(v),
+      })),
       bookings: INITIAL_BOOKINGS,
+      seasonConfig: DEFAULT_SEASON_CONFIG,
       customers: [
         {
           id: 'cust-1',
@@ -66,7 +72,93 @@ export function getDatabase(): DatabaseSchema {
 
   try {
     const content = fs.readFileSync(DB_FILE, 'utf-8');
-    return JSON.parse(content);
+    const parsed: DatabaseSchema = JSON.parse(content);
+
+    // Nettoyer les anciens véhicules et bateaux de démonstration remplacés par le parc officiel
+    const obsoleteDemoIds = new Set([
+      'car-fiat-500',
+      'car-dacia-sandero',
+      'car-vw-troc',
+      'car-seat-ibiza',
+      'car-mercedes-a-class',
+      'boat-cap-camarat-75',
+      'boat-sans-permis-bayliner',
+      'boat-zodiac-medline-68',
+    ]);
+    let dirty = false;
+    const beforeLen = parsed.vehicles.length;
+    parsed.vehicles = parsed.vehicles.filter((v) => !obsoleteDemoIds.has(v.id));
+    if (parsed.vehicles.length !== beforeLen) {
+      dirty = true;
+    }
+
+    // Synchroniser automatiquement les nouveaux véhicules de INITIAL_VEHICLES absents de db.json
+    const existingIds = new Set(parsed.vehicles.map((v) => v.id));
+    const newlyAdded: Vehicle[] = [];
+    for (const initVehicle of INITIAL_VEHICLES) {
+      if (!existingIds.has(initVehicle.id)) {
+        newlyAdded.push({
+          ...initVehicle,
+          seasonalPrices: getVehicleSeasonalRates(initVehicle),
+        });
+        dirty = true;
+      }
+    }
+    if (newlyAdded.length > 0) {
+      // Placer les 14 voitures du parc en tête de liste
+      parsed.vehicles = [...newlyAdded, ...parsed.vehicles];
+    }
+
+    // Hydrater seasonalPrices et synchroniser les visuels officiels /assets/ sur les véhicules existants
+    const initMap = new Map(INITIAL_VEHICLES.map((iv) => [iv.id, iv]));
+    parsed.vehicles = parsed.vehicles.map((v) => {
+      let nextV = v;
+      const initRef = initMap.get(v.id);
+      if (initRef) {
+        if (v.image.startsWith('/assets/') && v.image !== initRef.image) {
+          dirty = true;
+          nextV = { ...nextV, image: initRef.image, gallery: initRef.gallery };
+        }
+        if (initRef.type === 'boat' && !nextV.charterRates && initRef.charterRates) {
+          dirty = true;
+          nextV = {
+            ...nextV,
+            name: initRef.name,
+            model: initRef.model,
+            categoryLabel: initRef.categoryLabel,
+            seats: initRef.seats,
+            lengthMeters: initRef.lengthMeters,
+            beamMeters: initRef.beamMeters,
+            enginePowerHp: initRef.enginePowerHp,
+            portLocation: initRef.portLocation,
+            colorLabel: initRef.colorLabel,
+            features: initRef.features,
+            charterRates: initRef.charterRates,
+            pricePerDay: initRef.pricePerDay,
+            deposit: initRef.deposit,
+          };
+        }
+      }
+      if (!nextV.seasonalPrices) {
+        dirty = true;
+        nextV = {
+          ...nextV,
+          seasonalPrices: getVehicleSeasonalRates(nextV),
+        };
+      }
+      return nextV;
+    });
+
+    if (!parsed.seasonConfig) {
+      parsed.seasonConfig = DEFAULT_SEASON_CONFIG;
+      dirty = true;
+    }
+
+    if (dirty) {
+      saveDatabase(parsed);
+    }
+
+    return parsed;
   } catch (err) {
     console.error('Erreur lecture DB, réinitialisation:', err);
     return {
@@ -98,20 +190,78 @@ export function updateVehicle(id: string, updates: Partial<Vehicle>): Vehicle | 
   const index = db.vehicles.findIndex((v) => v.id === id);
   if (index === -1) return null;
 
-  db.vehicles[index] = { ...db.vehicles[index], ...updates };
+  const merged: Vehicle = { ...db.vehicles[index], ...updates };
+  if (updates.seasonalPrices) {
+    merged.pricePerDay = updates.seasonalPrices.low;
+  } else if (typeof updates.pricePerDay === 'number' && !updates.seasonalPrices) {
+    merged.seasonalPrices = {
+      ...(merged.seasonalPrices || getVehicleSeasonalRates(merged)),
+      low: updates.pricePerDay,
+    };
+  }
+
+  db.vehicles[index] = merged;
   saveDatabase(db);
   return db.vehicles[index];
 }
 
 export function createVehicle(vehicleData: Omit<Vehicle, 'id'>): Vehicle {
   const db = getDatabase();
-  const newVehicle: Vehicle = {
+  const baseVehicle: Vehicle = {
     ...vehicleData,
     id: `${vehicleData.type}-${Date.now().toString(36)}`,
   };
-  db.vehicles.push(newVehicle);
+  baseVehicle.seasonalPrices = vehicleData.seasonalPrices || getVehicleSeasonalRates(baseVehicle);
+  baseVehicle.pricePerDay = baseVehicle.seasonalPrices.low;
+
+  db.vehicles.push(baseVehicle);
   saveDatabase(db);
-  return newVehicle;
+  return baseVehicle;
+}
+
+export function getSeasonConfig(): SeasonConfig {
+  const db = getDatabase();
+  return db.seasonConfig || DEFAULT_SEASON_CONFIG;
+}
+
+export function updateSeasonConfig(config: SeasonConfig): SeasonConfig {
+  const db = getDatabase();
+  db.seasonConfig = config;
+  saveDatabase(db);
+  return db.seasonConfig;
+}
+
+export function bulkUpdateVehiclePricing(
+  items: {
+    id: string;
+    seasonalPrices?: SeasonalRates;
+    charterRates?: CharterRates;
+    deposit?: number;
+  }[]
+): Vehicle[] {
+  const db = getDatabase();
+  const map = new Map(items.map((item) => [item.id, item]));
+
+  db.vehicles = db.vehicles.map((v) => {
+    const upd = map.get(v.id);
+    if (!upd) return v;
+    const next: Vehicle = { ...v };
+    if (upd.seasonalPrices) {
+      next.seasonalPrices = upd.seasonalPrices;
+      next.pricePerDay = upd.seasonalPrices.low;
+    }
+    if (upd.charterRates) {
+      next.charterRates = upd.charterRates;
+      next.pricePerDay = upd.charterRates.fourHours;
+    }
+    if (typeof upd.deposit === 'number') {
+      next.deposit = upd.deposit;
+    }
+    return next;
+  });
+
+  saveDatabase(db);
+  return db.vehicles;
 }
 
 export function deleteVehicle(id: string): boolean {

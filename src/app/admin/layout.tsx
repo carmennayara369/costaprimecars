@@ -10,8 +10,7 @@ import {
   ClipboardList,
   Users,
   ArrowLeft,
-  Anchor,
-  ShieldAlert,
+  Euro,
 } from 'lucide-react';
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
@@ -23,6 +22,12 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       href: '/admin',
       icon: <LayoutDashboard className="w-5 h-5" />,
       exact: true,
+    },
+    {
+      name: 'Tarifs 3 Saisons',
+      href: '/admin/pricing',
+      icon: <Euro className="w-5 h-5" />,
+      badge: 'Basse/Moy/Haute',
     },
     {
       name: 'Gestion de la Flotte',

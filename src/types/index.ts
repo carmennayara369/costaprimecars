@@ -5,11 +5,33 @@ export type VehicleCategory =
   | 'compact' 
   | 'suv' 
   | 'sedan' 
+  | 'ultra_premium'
   | 'minivan_9seats' 
   | 'utility_cargo' 
   | 'boat_no_license' 
   | 'boat_motor' 
   | 'yacht';
+
+export type SeasonType = 'low' | 'medium' | 'high';
+
+export interface SeasonalRates {
+  low: number;    // Basse saison (€/jour)
+  medium: number; // Moyenne saison (€/jour)
+  high: number;   // Haute saison (€/jour)
+}
+
+export interface SeasonConfig {
+  activeMode: 'auto' | SeasonType;
+  // Mois "1" (Janvier) à "12" (Décembre) -> 'low' | 'medium' | 'high'
+  monthSeasons: Record<string, SeasonType>;
+}
+
+export interface CharterRates {
+  fourHours: number;        // Demi-journée 4h (€ TTC)
+  eightHours: number;       // Journée complète 8h (€ TTC)
+  depositPercent: number;   // ex: 50 (%)
+  extraFuelPerHour: number; // ex: 150 (€/h)
+}
 
 export interface Vehicle {
   id: string;
@@ -20,14 +42,22 @@ export interface Vehicle {
   category: VehicleCategory;
   categoryLabel: string;
   image: string;
+  gallery?: string[];
   pricePerDay: number;
+  seasonalPrices?: SeasonalRates;
+  charterRates?: CharterRates;
   deposit: number;
+  beamMeters?: number;
   transmission?: 'automatic' | 'manual';
   fuel?: 'petrol' | 'diesel' | 'hybrid' | 'electric';
   seats: number;
   doors?: number;
   luggage?: number;
   airConditioning: boolean;
+  // Spécifique Ultra Premium / Performance
+  horsePower?: number;
+  zeroToHundred?: string;
+  colorLabel?: string;
   // Spécifique Bateaux
   lengthMeters?: number;
   enginePowerHp?: number;

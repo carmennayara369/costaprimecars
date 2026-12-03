@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { LOCATIONS } from '@/lib/data';
 import { VehicleType } from '@/types';
-import { Car, Truck, Anchor, Calendar, MapPin, ChevronDown, Check } from 'lucide-react';
+import { Car, Truck, Anchor, ChevronDown, Sparkles } from 'lucide-react';
 
 interface SearchWidgetProps {
   onSearch?: (filters: {
@@ -66,7 +66,7 @@ export default function BookingSearchWidget({ onSearch }: SearchWidgetProps) {
             setActiveType('car');
             if (pickupLocation === 'puerto-marina') setPickupLocation('malaga-airport');
           }}
-          className={`flex items-center gap-2.5 pb-2 text-xs sm:text-sm font-black tracking-wider uppercase transition-all border-b-2 -mb-[14px] cursor-pointer ${
+          className={`flex items-center gap-2 pb-2 text-xs sm:text-sm font-black tracking-wider uppercase transition-all border-b-2 -mb-[14px] cursor-pointer whitespace-nowrap ${
             activeType === 'car'
               ? 'border-prime-500 text-prime-600'
               : 'border-transparent text-slate-500 hover:text-slate-800'
@@ -75,6 +75,18 @@ export default function BookingSearchWidget({ onSearch }: SearchWidgetProps) {
           <Car className="w-4 h-4" />
           <span>TURISMOS</span>
         </button>
+
+        {/* Tab: Ultra Premium & Supercars */}
+        <a
+          href="#ultra-premium"
+          className="flex items-center gap-2 pb-2 text-xs sm:text-sm font-black tracking-wider uppercase transition-all border-b-2 border-transparent hover:border-prime-500 text-slate-700 hover:text-prime-600 -mb-[14px] cursor-pointer whitespace-nowrap"
+        >
+          <Sparkles className="w-4 h-4 text-prime-500" />
+          <span>ULTRA PREMIUM & SUPERCARS</span>
+          <span className="bg-prime-500 text-white text-[10px] font-black px-1.5 py-0.5 rounded-full">
+            VIP
+          </span>
+        </a>
 
         {/* Tab: Industriales */}
         <button
@@ -98,8 +110,8 @@ export default function BookingSearchWidget({ onSearch }: SearchWidgetProps) {
           type="button"
           onClick={() => {
             setActiveType('boat');
-            setPickupLocation('puerto-marina');
-            setDropoffLocation('puerto-marina');
+            setPickupLocation('marbella-puerto-banus');
+            setDropoffLocation('marbella-puerto-banus');
           }}
           className={`flex items-center gap-2.5 pb-2 text-xs sm:text-sm font-black tracking-wider uppercase transition-all border-b-2 -mb-[14px] cursor-pointer ${
             activeType === 'boat'
@@ -108,9 +120,9 @@ export default function BookingSearchWidget({ onSearch }: SearchWidgetProps) {
           }`}
         >
           <Anchor className="w-4 h-4" />
-          <span>BARCOS PUERTO MARINA</span>
+          <span>YACHT CRANCHI 44T</span>
           <span className="bg-prime-50 text-prime-600 text-[10px] font-black px-1.5 py-0.5 rounded-full border border-prime-200">
-            new
+            2020
           </span>
         </button>
       </div>

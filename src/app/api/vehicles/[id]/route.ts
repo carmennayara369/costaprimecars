@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getVehicleById, updateVehicle, deleteVehicle } from '@/lib/storage';
+import { getVehicleById, updateVehicle, deleteVehicle, getSeasonConfig } from '@/lib/storage';
 
 export async function GET(request: NextRequest, { params }: { params: { id: string } }) {
   const vehicle = getVehicleById(params.id);
   if (!vehicle) {
     return NextResponse.json({ success: false, error: 'Véhicule non trouvé' }, { status: 404 });
   }
-  return NextResponse.json({ success: true, vehicle });
+  return NextResponse.json({ success: true, vehicle, seasonConfig: getSeasonConfig() });
 }
 
 export async function PUT(request: NextRequest, { params }: { params: { id: string } }) {

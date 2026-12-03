@@ -1,67 +1,422 @@
 {
   "vehicles": [
     {
-      "id": "car-fiat-500",
-      "name": "Fiat 500",
+      "id": "boat-cranchi-44t-2020",
+      "name": "Yacht Cranchi 44T (2020)",
+      "brand": "Cranchi Yachts",
+      "model": "Cranchi 44 • 2 × Volvo D6 400HP",
+      "type": "boat",
+      "category": "yacht",
+      "categoryLabel": "Yacht Charter 44\"",
+      "image": "/assets/boats/cranchi-44t-aerial.jpg",
+      "gallery": [
+        "/assets/boats/cranchi-44t-aerial.jpg",
+        "/assets/boats/cranchi-44t-cockpit.jpg",
+        "/assets/boats/cranchi-44t-master-cabin.jpg",
+        "/assets/boats/cranchi-44t-guest-cabin.jpg",
+        "/assets/boats/cranchi-44t-layout.jpg"
+      ],
+      "pricePerDay": 1850,
+      "seasonalPrices": {
+        "low": 1490,
+        "medium": 1890,
+        "high": 2390
+      },
+      "deposit": 0,
+      "seats": 11,
+      "doors": 2,
+      "luggage": 6,
+      "airConditioning": true,
+      "lengthMeters": 13.4,
+      "enginePowerHp": 800,
+      "requiresLicense": true,
+      "hasSkipperOption": true,
+      "skipperPricePerDay": 200,
+      "portLocation": "Puerto Banús (Marbella) & Costa del Sol",
+      "colorLabel": "Skipper & Carburant Inclus",
+      "features": [
+        "Inclus : Skipper, TVA 21% & Carburant (30 milles 4h / 60 milles 8h)",
+        "Inclus : Champagne, bières, boissons fraîches, eau, snacks & Paddle Surf",
+        "11 passagers • 13,40 m × 4,00 m • 2 × Volvo D6 400 CV • 2 cabines",
+        "Easy Booking : Réservation garantie avec acompte de 50 %"
+      ],
+      "status": "available",
+      "registrationNumber": "CRC-44T",
+      "beamMeters": 4,
+      "charterRates": {
+        "fourHours": 1850,
+        "eightHours": 2995,
+        "depositPercent": 50,
+        "extraFuelPerHour": 150
+      }
+    },
+    {
+      "id": "car-fiat-500-cabrio-navy",
+      "name": "Fiat 500 Cabriolet",
       "brand": "Fiat",
-      "model": "500 Hybrid Dolcevita",
+      "model": "500C Cabriolet Essence",
       "type": "car",
-      "category": "economy",
-      "categoryLabel": "Économique",
-      "image": "https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=800&q=80",
-      "pricePerDay": 19,
-      "deposit": 250,
+      "category": "compact",
+      "categoryLabel": "Cabriolet",
+      "image": "/assets/fleet/fiat-500-cabrio.jpg?v=2",
+      "pricePerDay": 29,
+      "seasonalPrices": {
+        "low": 29,
+        "medium": 38,
+        "high": 49
+      },
+      "deposit": 300,
       "transmission": "manual",
-      "fuel": "hybrid",
+      "fuel": "petrol",
       "seats": 4,
       "doors": 3,
       "luggage": 1,
       "airConditioning": true,
+      "colorLabel": "Bleu marine",
       "features": [
-        "Kilométrage illimité",
-        "Assurance tous risques disponible",
-        "Caution par carte de débit acceptée",
-        "Paiement en ligne ou à la livraison"
+        "Capote électrique découvrable • Couleur Bleu marine",
+        "Boîte Manuelle • Motorisation Essence",
+        "Kilométrage illimité & Assurance tous risques dispo",
+        "Livraison VIP Aéroport de Málaga (AGP) & Benalmádena"
       ],
       "status": "available",
-      "registrationNumber": "7104 KMN"
+      "registrationNumber": "CPC-01"
     },
     {
-      "id": "car-dacia-sandero",
-      "name": "Dacia Sandero",
-      "brand": "Dacia",
-      "model": "Sandero Stepway TCe",
+      "id": "car-toyota-aygo-cabrio-black",
+      "name": "Toyota Aygo Cabriolet",
+      "brand": "Toyota",
+      "model": "Aygo Cabriolet Hybride Essence",
       "type": "car",
       "category": "economy",
-      "categoryLabel": "Compacte",
-      "image": "https://images.unsplash.com/photo-1541899481282-d53bffe3c35d?auto=format&fit=crop&w=800&q=80",
-      "pricePerDay": 22,
-      "deposit": 250,
-      "transmission": "manual",
+      "categoryLabel": "Cabriolet Hybride",
+      "image": "/assets/fleet/toyota-aygo-cabrio.jpg",
+      "pricePerDay": 32,
+      "seasonalPrices": {
+        "low": 32,
+        "medium": 42,
+        "high": 54
+      },
+      "deposit": 300,
+      "transmission": "automatic",
+      "fuel": "hybrid",
+      "seats": 4,
+      "doors": 5,
+      "luggage": 1,
+      "airConditioning": true,
+      "colorLabel": "Noire",
+      "features": [
+        "Toit ouvrant toile cabriolet • Couleur Noire",
+        "Boîte Automatique • Hybride Essence économique",
+        "Apple CarPlay & Caméra de recul",
+        "Caution par carte de débit acceptée"
+      ],
+      "status": "available",
+      "registrationNumber": "CPC-02"
+    },
+    {
+      "id": "car-dacia-sandero-stepway-green",
+      "name": "Dacia Sandero Stepway",
+      "brand": "Dacia",
+      "model": "Sandero Stepway Automatique",
+      "type": "car",
+      "category": "compact",
+      "categoryLabel": "Crossover",
+      "image": "/assets/fleet/dacia-sandero-stepway.jpg?v=2",
+      "pricePerDay": 28,
+      "seasonalPrices": {
+        "low": 28,
+        "medium": 36,
+        "high": 46
+      },
+      "deposit": 300,
+      "transmission": "automatic",
       "fuel": "petrol",
       "seats": 5,
       "doors": 5,
       "luggage": 2,
       "airConditioning": true,
+      "colorLabel": "Verte",
       "features": [
-        "Kilométrage illimité",
-        "Assurance tous risques disponible",
-        "Dépôt avec carte de débit",
-        "Livraison Terminal Málaga AGP"
+        "Garde au sol surélevée • Couleur Verte",
+        "Boîte Automatique • Motorisation Essence",
+        "Écran tactile CarPlay / Android Auto",
+        "Kilométrage illimité sur toute la Costa del Sol"
       ],
       "status": "available",
-      "registrationNumber": "8912 LDF"
+      "registrationNumber": "CPC-03"
     },
     {
-      "id": "car-vw-troc",
-      "name": "Volkswagen T-Roc",
-      "brand": "Volkswagen",
-      "model": "T-Roc R-Line Edition 2024",
+      "id": "car-mini-cabrio-black",
+      "name": "Mini Cabriolet",
+      "brand": "MINI",
+      "model": "Cooper Cabriolet Automatique",
+      "type": "car",
+      "category": "sedan",
+      "categoryLabel": "Cabriolet Premium",
+      "image": "/assets/fleet/mini-cabrio-black.jpg?v=2",
+      "pricePerDay": 55,
+      "seasonalPrices": {
+        "low": 55,
+        "medium": 69,
+        "high": 89
+      },
+      "deposit": 500,
+      "transmission": "automatic",
+      "fuel": "petrol",
+      "seats": 4,
+      "doors": 2,
+      "luggage": 2,
+      "airConditioning": true,
+      "colorLabel": "Noire",
+      "features": [
+        "Cabriolet intégral électrique • Couleur Noire",
+        "Boîte Automatique • Motorisation Essence",
+        "Idéal bord de mer Marbella & Benalmádena",
+        "Livraison directe Terminal Aéroport Málaga"
+      ],
+      "status": "available",
+      "registrationNumber": "CPC-04"
+    },
+    {
+      "id": "car-bmw-serie1-2023-black",
+      "name": "BMW Série 1 (2023)",
+      "brand": "BMW",
+      "model": "Série 1 (2023) Diesel",
+      "type": "car",
+      "category": "compact",
+      "categoryLabel": "Berline Compacte",
+      "image": "/assets/fleet/bmw-serie1-black.jpg?v=2",
+      "pricePerDay": 49,
+      "seasonalPrices": {
+        "low": 49,
+        "medium": 62,
+        "high": 79
+      },
+      "deposit": 500,
+      "transmission": "manual",
+      "fuel": "diesel",
+      "seats": 5,
+      "doors": 5,
+      "luggage": 3,
+      "airConditioning": true,
+      "colorLabel": "Noire",
+      "features": [
+        "Millésime 2023 • Couleur Noire",
+        "Boîte Manuelle • Motorisation Diesel sobre",
+        "BMW Live Cockpit & Phares Full LED",
+        "Kilométrage illimité & Assurance complète dispo"
+      ],
+      "status": "available",
+      "registrationNumber": "CPC-05"
+    },
+    {
+      "id": "car-bmw-serie2-gc-grey",
+      "name": "BMW Série 2 Gran Coupé",
+      "brand": "BMW",
+      "model": "Série 2 Gran Coupé Automatique",
+      "type": "car",
+      "category": "sedan",
+      "categoryLabel": "Gran Coupé",
+      "image": "/assets/fleet/bmw-serie2-gc-grey.jpg?v=2",
+      "pricePerDay": 59,
+      "seasonalPrices": {
+        "low": 59,
+        "medium": 75,
+        "high": 95
+      },
+      "deposit": 500,
+      "transmission": "automatic",
+      "fuel": "petrol",
+      "seats": 5,
+      "doors": 4,
+      "luggage": 3,
+      "airConditioning": true,
+      "colorLabel": "Gris clair",
+      "features": [
+        "Ligne coupé 4 portes sans encadrement • Gris clair",
+        "Boîte Automatique • Motorisation Essence",
+        "Navigation GPS Grand Écran & Apple CarPlay",
+        "Livraison VIP Aéroport de Málaga (AGP)"
+      ],
+      "status": "available",
+      "registrationNumber": "CPC-06"
+    },
+    {
+      "id": "car-fiat-500-2022-red",
+      "name": "Fiat 500 (2022)",
+      "brand": "Fiat",
+      "model": "500 (2022) Essence",
+      "type": "car",
+      "category": "economy",
+      "categoryLabel": "Citadine",
+      "image": "/assets/fleet/fiat-500-red.jpg?v=2",
+      "pricePerDay": 24,
+      "seasonalPrices": {
+        "low": 24,
+        "medium": 32,
+        "high": 42
+      },
+      "deposit": 250,
+      "transmission": "manual",
+      "fuel": "petrol",
+      "seats": 4,
+      "doors": 3,
+      "luggage": 1,
+      "airConditioning": true,
+      "colorLabel": "Rouge",
+      "features": [
+        "Millésime 2022 • Couleur Rouge vif",
+        "Boîte Manuelle • Motorisation Essence",
+        "Format ultra maniable en ville & stationnement facile",
+        "Paiement en ligne -15% ou au comptoir"
+      ],
+      "status": "available",
+      "registrationNumber": "CPC-07"
+    },
+    {
+      "id": "car-skoda-kamiq-grey",
+      "name": "Škoda Kamiq (Gris clair)",
+      "brand": "Škoda",
+      "model": "Kamiq DSG Automatique",
       "type": "car",
       "category": "suv",
-      "categoryLabel": "SUV",
-      "image": "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=800&q=80",
-      "pricePerDay": 38,
+      "categoryLabel": "SUV Compact",
+      "image": "/assets/fleet/skoda-kamiq.jpg",
+      "pricePerDay": 39,
+      "seasonalPrices": {
+        "low": 39,
+        "medium": 49,
+        "high": 65
+      },
+      "deposit": 350,
+      "transmission": "automatic",
+      "fuel": "petrol",
+      "seats": 5,
+      "doors": 5,
+      "luggage": 3,
+      "airConditioning": true,
+      "colorLabel": "Gris clair",
+      "features": [
+        "SUV spacieux & confortable • Couleur Gris clair",
+        "Boîte Automatique DSG • Motorisation Essence",
+        "Radars de stationnement & CarPlay sans fil",
+        "Livraison VIP sans attente à Málaga AGP"
+      ],
+      "status": "available",
+      "registrationNumber": "CPC-08"
+    },
+    {
+      "id": "car-skoda-kamiq-black",
+      "name": "Škoda Kamiq (Noire)",
+      "brand": "Škoda",
+      "model": "Kamiq DSG Automatique",
+      "type": "car",
+      "category": "suv",
+      "categoryLabel": "SUV Compact",
+      "image": "/assets/fleet/skoda-kamiq-black.jpg?v=2",
+      "pricePerDay": 39,
+      "seasonalPrices": {
+        "low": 39,
+        "medium": 49,
+        "high": 65
+      },
+      "deposit": 350,
+      "transmission": "automatic",
+      "fuel": "petrol",
+      "seats": 5,
+      "doors": 5,
+      "luggage": 3,
+      "airConditioning": true,
+      "colorLabel": "Noire",
+      "features": [
+        "SUV spacieux & élégant • Couleur Noire",
+        "Boîte Automatique DSG • Motorisation Essence",
+        "Climatisation bi-zone & Apple CarPlay / Android Auto",
+        "Kilométrage illimité & Cartes de débit acceptées"
+      ],
+      "status": "available",
+      "registrationNumber": "CPC-09"
+    },
+    {
+      "id": "car-skoda-kodiaq-7p-beige",
+      "name": "Škoda Kodiaq (7 Places)",
+      "brand": "Škoda",
+      "model": "Kodiaq DSG 7 Places",
+      "type": "car",
+      "category": "suv",
+      "categoryLabel": "SUV 7 Places",
+      "image": "/assets/fleet/skoda-kodiaq.jpg",
+      "pricePerDay": 65,
+      "seasonalPrices": {
+        "low": 65,
+        "medium": 82,
+        "high": 105
+      },
+      "deposit": 500,
+      "transmission": "automatic",
+      "fuel": "petrol",
+      "seats": 7,
+      "doors": 5,
+      "luggage": 5,
+      "airConditioning": true,
+      "colorLabel": "Beige",
+      "features": [
+        "Grand SUV Familial 7 vraies places • Couleur Beige",
+        "Boîte Automatique DSG • Motorisation Essence",
+        "Coffre XXL modulable idéal familles & séjours golf",
+        "Livraison directe Terminal Aéroport de Málaga"
+      ],
+      "status": "available",
+      "registrationNumber": "CPC-10"
+    },
+    {
+      "id": "car-skoda-octavia-break-grey",
+      "name": "Škoda Octavia Break",
+      "brand": "Škoda",
+      "model": "Octavia Combi Essence",
+      "type": "car",
+      "category": "sedan",
+      "categoryLabel": "Break Familial",
+      "image": "/assets/fleet/skoda-octavia-break.jpg?v=2",
+      "pricePerDay": 42,
+      "seasonalPrices": {
+        "low": 42,
+        "medium": 54,
+        "high": 69
+      },
+      "deposit": 350,
+      "transmission": "manual",
+      "fuel": "petrol",
+      "seats": 5,
+      "doors": 5,
+      "luggage": 5,
+      "airConditioning": true,
+      "colorLabel": "Gris clair",
+      "features": [
+        "Break grand volume coffre 640L • Couleur Gris clair",
+        "Boîte Manuelle • Motorisation Essence",
+        "Parfait pour valises volumineuses & sacs de golf",
+        "Kilométrage illimité & Assurance sans franchise dispo"
+      ],
+      "status": "available",
+      "registrationNumber": "CPC-11"
+    },
+    {
+      "id": "car-seat-arona-grey",
+      "name": "SEAT Arona",
+      "brand": "SEAT",
+      "model": "Arona DSG Automatique",
+      "type": "car",
+      "category": "suv",
+      "categoryLabel": "SUV Urbain",
+      "image": "/assets/fleet/seat-arona.jpg?v=2",
+      "pricePerDay": 36,
+      "seasonalPrices": {
+        "low": 36,
+        "medium": 46,
+        "high": 59
+      },
       "deposit": 300,
       "transmission": "automatic",
       "fuel": "petrol",
@@ -69,66 +424,84 @@
       "doors": 5,
       "luggage": 3,
       "airConditioning": true,
+      "colorLabel": "Gris clair",
       "features": [
-        "Kilométrage illimité",
-        "Boîte automatique DSG",
-        "Assurance tous risques disponible",
-        "Accueil VIP Aéroport de Málaga"
+        "SUV urbain agile • Couleur Gris clair",
+        "Boîte Automatique DSG • Motorisation Essence",
+        "Full Link CarPlay & Régulateur de vitesse",
+        "Livraison VIP Aéroport de Málaga & Hôtels"
       ],
       "status": "available",
-      "registrationNumber": "4821 MBZ"
+      "registrationNumber": "CPC-12"
     },
     {
-      "id": "car-seat-ibiza",
-      "name": "Seat Ibiza Hatchback",
-      "brand": "Seat",
-      "model": "Ibiza Style 1.0 TSI",
+      "id": "car-range-rover-velar-black",
+      "name": "Range Rover Velar",
+      "brand": "Land Rover",
+      "model": "Range Rover Velar Automatique Diesel",
       "type": "car",
-      "category": "compact",
-      "categoryLabel": "Compacte",
-      "image": "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=800&q=80",
-      "pricePerDay": 24,
-      "deposit": 250,
-      "transmission": "manual",
-      "fuel": "petrol",
-      "seats": 5,
-      "doors": 5,
-      "luggage": 2,
-      "airConditioning": true,
-      "features": [
-        "Kilométrage illimité",
-        "Apple CarPlay & Android Auto",
-        "Assurance sans franchise possible",
-        "Zéro frais d’annulation jusqu’à 48h"
-      ],
-      "status": "available",
-      "registrationNumber": "6192 KTZ"
-    },
-    {
-      "id": "car-mercedes-a-class",
-      "name": "Mercedes-Benz Classe A",
-      "brand": "Mercedes-Benz",
-      "model": "Classe A 200 AMG Line",
-      "type": "car",
-      "category": "sedan",
-      "categoryLabel": "Berline",
-      "image": "https://images.unsplash.com/photo-1617814076367-b759c7d7e738?auto=format&fit=crop&w=800&q=80",
-      "pricePerDay": 55,
-      "deposit": 450,
+      "category": "suv",
+      "categoryLabel": "SUV Prestige",
+      "image": "/assets/fleet/range-rover-velar-black.jpg?v=2",
+      "pricePerDay": 145,
+      "seasonalPrices": {
+        "low": 145,
+        "medium": 180,
+        "high": 230
+      },
+      "deposit": 1200,
       "transmission": "automatic",
       "fuel": "diesel",
       "seats": 5,
       "doors": 5,
-      "luggage": 3,
+      "luggage": 4,
       "airConditioning": true,
+      "colorLabel": "Noir",
       "features": [
-        "Finition Sport AMG Line",
-        "Phares Full LED & MBUX",
-        "Assurance tous risques disponible",
-        "Paiement en ligne avec 15% de remise"
+        "SUV de Luxe britannique • Couleur Noir intégral",
+        "Boîte Automatique • Motorisation Diesel coupleuse",
+        "Sellerie cuir perforé, Toit panoramique & Double écran",
+        "Accueil VIP personnalisé Terminal Málaga & Marbella"
       ],
       "status": "available",
-      "registrationNumber": "3219 MDJ"
+      "registrationNumber": "CPC-13"
+    },
+    {
+      "id": "car-ferrari-portofino-grey-mat",
+      "name": "Ferrari Portofino",
+      "brand": "Ferrari",
+      "model": "Portofino V8 Biturbo Cabriolet",
+      "type": "car",
+      "category": "ultra_premium",
+      "categoryLabel": "Cabriolet Supercar",
+      "image": "/assets/fleet/ferrari-portofino-grey.jpg?v=2",
+      "gallery": [
+        "/assets/fleet/ferrari-portofino-grey.jpg?v=2"
+      ],
+      "pricePerDay": 990,
+      "seasonalPrices": {
+        "low": 990,
+        "medium": 1190,
+        "high": 1450
+      },
+      "deposit": 5000,
+      "transmission": "automatic",
+      "fuel": "petrol",
+      "seats": 4,
+      "doors": 2,
+      "luggage": 2,
+      "airConditioning": true,
+      "horsePower": 600,
+      "zeroToHundred": "3.5s",
+      "colorLabel": "Gris clair mat",
+      "features": [
+        "Toit rigide escamotable Cabriolet • Teinte Gris clair mat",
+        "Boîte Automatique F1 DCT • V8 3.9L Biturbo 600 CV",
+        "Livraison VIP sur-mesure Marbella, Puerto Banús & AGP",
+        "Conciergerie Prestige Costa Prime Cars 24/7"
+      ],
+      "status": "available",
+      "registrationNumber": "CPC-14"
     },
     {
       "id": "van-renault-trafic-9",
@@ -154,7 +527,12 @@
         "Livraison à l’aéroport ou à votre hôtel"
       ],
       "status": "available",
-      "registrationNumber": "1129 KLP"
+      "registrationNumber": "1129 KLP",
+      "seasonalPrices": {
+        "low": 69,
+        "medium": 86,
+        "high": 107
+      }
     },
     {
       "id": "van-peugeot-boxer-cargo",
@@ -180,7 +558,12 @@
         "Caution par carte de débit acceptée"
       ],
       "status": "available",
-      "registrationNumber": "5561 JST"
+      "registrationNumber": "5561 JST",
+      "seasonalPrices": {
+        "low": 58,
+        "medium": 73,
+        "high": 90
+      }
     },
     {
       "id": "van-mercedes-vito-compact",
@@ -206,93 +589,311 @@
         "Paiement en ligne ou au comptoir"
       ],
       "status": "available",
-      "registrationNumber": "6681 MBC"
+      "registrationNumber": "6681 MBC",
+      "seasonalPrices": {
+        "low": 85,
+        "medium": 106,
+        "high": 132
+      }
     },
     {
-      "id": "boat-cap-camarat-75",
-      "name": "Jeanneau Cap Camarat 7.5 WA",
-      "brand": "Jeanneau",
-      "model": "Cap Camarat 7.5 WA (300 CV)",
-      "type": "boat",
-      "category": "boat_motor",
-      "categoryLabel": "Bateau Moteur",
-      "image": "https://images.unsplash.com/photo-1569263979104-865ab7cd8d17?auto=format&fit=crop&w=800&q=80",
-      "pricePerDay": 390,
-      "deposit": 1000,
-      "seats": 8,
-      "doors": 0,
-      "luggage": 4,
-      "airConditioning": false,
-      "lengthMeters": 7.74,
-      "enginePowerHp": 300,
-      "requiresLicense": true,
-      "hasSkipperOption": true,
-      "skipperPricePerDay": 150,
-      "portLocation": "Puerto Marina Benalmádena (Pantalán 4)",
-      "features": [
-        "Grand bain de soleil & Taud de soleil",
-        "Option Skipper professionnel disponible",
-        "Douchette eau douce & Sono Bluetooth Fusion",
-        "Départ immédiat Puerto Marina Benalmádena"
+      "id": "car-audi-rsq8-2026-black",
+      "name": "Audi RS Q8 2026 Noir",
+      "brand": "Audi Sport",
+      "model": "RS Q8 Performance V8 Biturbo 2026",
+      "type": "car",
+      "category": "ultra_premium",
+      "categoryLabel": "Ultra Premium SUV",
+      "image": "/assets/ultra-premium/rsq8-2026-front.jpg",
+      "gallery": [
+        "/assets/ultra-premium/rsq8-2026-front.jpg",
+        "/assets/ultra-premium/rsq8-2026-side.jpg",
+        "/assets/ultra-premium/rsq8-2026-rear.jpg"
       ],
-      "status": "available"
-    },
-    {
-      "id": "boat-sans-permis-bayliner",
-      "name": "Bayliner Element E16 (Sans Permis)",
-      "brand": "Bayliner",
-      "model": "Element E16 (15 CV)",
-      "type": "boat",
-      "category": "boat_no_license",
-      "categoryLabel": "Sans Permis",
-      "image": "https://images.unsplash.com/photo-1540946485063-a40da27545f8?auto=format&fit=crop&w=800&q=80",
-      "pricePerDay": 180,
-      "deposit": 400,
+      "pricePerDay": 550,
+      "deposit": 3000,
+      "transmission": "automatic",
+      "fuel": "petrol",
       "seats": 5,
-      "doors": 0,
-      "luggage": 2,
-      "airConditioning": false,
-      "lengthMeters": 4.95,
-      "enginePowerHp": 15,
-      "requiresLicense": false,
-      "hasSkipperOption": false,
-      "portLocation": "Puerto Marina Benalmádena",
+      "doors": 5,
+      "luggage": 4,
+      "airConditioning": true,
+      "horsePower": 640,
+      "zeroToHundred": "3.6s",
+      "colorLabel": "Noir Mythic",
       "features": [
-        "Aucun permis requis (mise en main incluse)",
-        "Très stable & Idéal balade dauphins",
-        "Taud de soleil & Échelle de bain",
-        "Gilets et matériel de sécurité fournis"
+        "Modèle 2026 • V8 4.0 TFSI 640 CV Quattro",
+        "Échappement Sport RS & Jantes 23 pouces",
+        "Livraison VIP Aéroport Málaga, Marbella & Puerto Banús",
+        "Service Conciergerie 24/7 inclus"
       ],
-      "status": "available"
+      "status": "available",
+      "registrationNumber": "2026 RSQ",
+      "seasonalPrices": {
+        "low": 550,
+        "medium": 660,
+        "high": 800
+      }
     },
     {
-      "id": "boat-zodiac-medline-68",
-      "name": "Semi-Rigide Zodiac Medline 6.8",
-      "brand": "Zodiac",
-      "model": "Medline 6.8 (200 CV)",
-      "type": "boat",
-      "category": "boat_motor",
-      "categoryLabel": "Semi-Rigide Sport",
-      "image": "https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=800&q=80",
-      "pricePerDay": 320,
-      "deposit": 800,
-      "seats": 10,
-      "doors": 0,
-      "luggage": 4,
-      "airConditioning": false,
-      "lengthMeters": 6.88,
-      "enginePowerHp": 200,
-      "requiresLicense": true,
-      "hasSkipperOption": true,
-      "skipperPricePerDay": 150,
-      "portLocation": "Puerto Marina Benalmádena",
-      "features": [
-        "Puissant moteur 200 CV Suzuki",
-        "Idéal sports nautiques & criques de Nerja",
-        "Table de pique-nique & Bain de soleil",
-        "Skipper disponible sur demande"
+      "id": "car-amg-gt63s-black",
+      "name": "Mercedes-AMG GT 63 S Noir",
+      "brand": "Mercedes-AMG",
+      "model": "GT 63 S 4MATIC+ Coupé 4 Portes",
+      "type": "car",
+      "category": "ultra_premium",
+      "categoryLabel": "Ultra Premium GT",
+      "image": "/assets/ultra-premium/amg-gt63s-front.jpg",
+      "gallery": [
+        "/assets/ultra-premium/amg-gt63s-front.jpg",
+        "/assets/ultra-premium/amg-gt63s-rear.jpg"
       ],
-      "status": "available"
+      "pricePerDay": 590,
+      "deposit": 3000,
+      "transmission": "automatic",
+      "fuel": "petrol",
+      "seats": 4,
+      "doors": 4,
+      "luggage": 3,
+      "airConditioning": true,
+      "horsePower": 639,
+      "zeroToHundred": "3.2s",
+      "colorLabel": "Noir Obsidienne",
+      "features": [
+        "V8 Biturbo 639 CV • 4MATIC+ Drift Mode",
+        "Pack Aérodynamique AMG & Échappement Performance",
+        "Livraison VIP Terminal Málaga AGP ou Villa",
+        "Assurance VIP & Conciergerie dédiée"
+      ],
+      "status": "available",
+      "registrationNumber": "6300 AMG",
+      "seasonalPrices": {
+        "low": 590,
+        "medium": 710,
+        "high": 860
+      }
+    },
+    {
+      "id": "car-brabus-g800-black",
+      "name": "Brabus G800 Black Edition",
+      "brand": "Brabus",
+      "model": "800 Widestar Black Edition",
+      "type": "car",
+      "category": "ultra_premium",
+      "categoryLabel": "Ultra Premium 4x4",
+      "image": "/assets/ultra-premium/brabus-g800-black.jpg",
+      "gallery": [
+        "/assets/ultra-premium/brabus-g800-black.jpg"
+      ],
+      "pricePerDay": 1190,
+      "deposit": 5000,
+      "transmission": "automatic",
+      "fuel": "petrol",
+      "seats": 5,
+      "doors": 5,
+      "luggage": 4,
+      "airConditioning": true,
+      "horsePower": 800,
+      "zeroToHundred": "4.1s",
+      "colorLabel": "Black Edition Carbone",
+      "features": [
+        "Préparation officielle Brabus 800 CV Widestar",
+        "Capot carbone apparent & Jantes forgées Monoblock 24\"",
+        "Intérieur cuir matelassé sur-mesure & Ciel étoilé",
+        "Livraison personnalisée Marbella, Puerto Banús & AGP"
+      ],
+      "status": "available",
+      "registrationNumber": "8000 BRB",
+      "seasonalPrices": {
+        "low": 1190,
+        "medium": 1430,
+        "high": 1730
+      }
+    },
+    {
+      "id": "car-lambo-urus-s-yellow",
+      "name": "Lamborghini Urus S Jaune",
+      "brand": "Lamborghini",
+      "model": "Urus S V8 Biturbo Giallo Auge",
+      "type": "car",
+      "category": "ultra_premium",
+      "categoryLabel": "Super SUV",
+      "image": "/assets/ultra-premium/urus-s-yellow.jpg",
+      "gallery": [
+        "/assets/ultra-premium/urus-s-yellow.jpg"
+      ],
+      "pricePerDay": 1090,
+      "deposit": 5000,
+      "transmission": "automatic",
+      "fuel": "petrol",
+      "seats": 5,
+      "doors": 5,
+      "luggage": 4,
+      "airConditioning": true,
+      "horsePower": 666,
+      "zeroToHundred": "3.5s",
+      "colorLabel": "Jaune Giallo Auge",
+      "features": [
+        "V8 4.0L Biturbo 666 CV • Modes ANIMA (Corsa / Sport)",
+        "Toit panoramique & Système audio Bang & Olufsen 3D",
+        "Livraison VIP immédiate Aéroport Málaga & Puerto Banús",
+        "Conciergerie Prestige Costa Prime 24/7"
+      ],
+      "status": "available",
+      "registrationNumber": "6660 URU",
+      "seasonalPrices": {
+        "low": 1090,
+        "medium": 1310,
+        "high": 1580
+      }
+    },
+    {
+      "id": "car-lambo-huracan-orange",
+      "name": "Lamborghini Huracán Orange",
+      "brand": "Lamborghini",
+      "model": "Huracán EVO V10 Arancio",
+      "type": "car",
+      "category": "ultra_premium",
+      "categoryLabel": "Supercar V10",
+      "image": "/assets/ultra-premium/huracan-orange.jpg",
+      "gallery": [
+        "/assets/ultra-premium/huracan-orange.jpg"
+      ],
+      "pricePerDay": 1150,
+      "deposit": 5000,
+      "transmission": "automatic",
+      "fuel": "petrol",
+      "seats": 2,
+      "doors": 2,
+      "luggage": 1,
+      "airConditioning": true,
+      "horsePower": 640,
+      "zeroToHundred": "2.9s",
+      "colorLabel": "Orange Arancio 🍊",
+      "features": [
+        "V10 5.2L Atmosphérique 640 CV • Sonorité iconique",
+        "Transmission intégrale & Lift System avant inclus",
+        "Livraison sur tapis rouge Hôtel / Villa / Aéroport",
+        "Expérience Supercar signature Costa Prime Cars"
+      ],
+      "status": "available",
+      "registrationNumber": "6401 HUR",
+      "seasonalPrices": {
+        "low": 1150,
+        "medium": 1380,
+        "high": 1670
+      }
+    },
+    {
+      "id": "car-lambo-huracan-black",
+      "name": "Lamborghini Huracán Noir",
+      "brand": "Lamborghini",
+      "model": "Huracán EVO V10 Nero Noctis",
+      "type": "car",
+      "category": "ultra_premium",
+      "categoryLabel": "Supercar V10",
+      "image": "/assets/ultra-premium/huracan-black.jpg",
+      "gallery": [
+        "/assets/ultra-premium/huracan-black.jpg"
+      ],
+      "pricePerDay": 1150,
+      "deposit": 5000,
+      "transmission": "automatic",
+      "fuel": "petrol",
+      "seats": 2,
+      "doors": 2,
+      "luggage": 1,
+      "airConditioning": true,
+      "horsePower": 640,
+      "zeroToHundred": "2.9s",
+      "colorLabel": "Noir Nero Noctis",
+      "features": [
+        "V10 5.2L Atmosphérique 640 CV • Finition Full Black",
+        "Freins carbone-céramique & Lift System hydraulique",
+        "Livraison privée Aéroport de Málaga, Marbella & Banús",
+        "Assistance VIP dédiée 24h/24"
+      ],
+      "status": "available",
+      "registrationNumber": "6402 HUR",
+      "seasonalPrices": {
+        "low": 1150,
+        "medium": 1380,
+        "high": 1670
+      }
+    },
+    {
+      "id": "car-audi-rs3-green",
+      "name": "Audi RS3 Sportback Vert Kyalami",
+      "brand": "Audi Sport",
+      "model": "RS3 Sportback 2.5 TFSI Quattro",
+      "type": "car",
+      "category": "ultra_premium",
+      "categoryLabel": "Compacte Supercar",
+      "image": "/assets/ultra-premium/rs3-green.jpg",
+      "gallery": [
+        "/assets/ultra-premium/rs3-green.jpg"
+      ],
+      "pricePerDay": 340,
+      "deposit": 2000,
+      "transmission": "automatic",
+      "fuel": "petrol",
+      "seats": 5,
+      "doors": 5,
+      "luggage": 2,
+      "airConditioning": true,
+      "horsePower": 400,
+      "zeroToHundred": "3.8s",
+      "colorLabel": "Vert Kyalami 🍏",
+      "features": [
+        "5 Cylindres 2.5 TFSI 400 CV • RS Torque Splitter",
+        "Teinte exclusive Vert Kyalami & Pack Esthétique Noir",
+        "Échappement Sport RS & Sièges baquets cuir Nappa",
+        "Livraison VIP Terminal Málaga AGP ou Marbella"
+      ],
+      "status": "available",
+      "registrationNumber": "4001 RSG",
+      "seasonalPrices": {
+        "low": 340,
+        "medium": 410,
+        "high": 490
+      }
+    },
+    {
+      "id": "car-audi-rs3-black",
+      "name": "Audi RS3 Sportback Noir",
+      "brand": "Audi Sport",
+      "model": "RS3 Sportback Black Edition Quattro",
+      "type": "car",
+      "category": "ultra_premium",
+      "categoryLabel": "Compacte Supercar",
+      "image": "/assets/ultra-premium/rs3-black.jpg",
+      "gallery": [
+        "/assets/ultra-premium/rs3-black.jpg"
+      ],
+      "pricePerDay": 340,
+      "deposit": 2000,
+      "transmission": "automatic",
+      "fuel": "petrol",
+      "seats": 5,
+      "doors": 5,
+      "luggage": 2,
+      "airConditioning": true,
+      "horsePower": 400,
+      "zeroToHundred": "3.8s",
+      "colorLabel": "Black Edition Noir",
+      "features": [
+        "5 Cylindres 2.5 TFSI 400 CV • S-Tronic Quattro",
+        "Configuration Full Black Edition & Matrix LED",
+        "Cockpit Virtuel RS & Audio Sonos 3D Premium",
+        "Livraison directe Aéroport de Málaga ou Hôtel"
+      ],
+      "status": "available",
+      "registrationNumber": "4002 RSB",
+      "seasonalPrices": {
+        "low": 340,
+        "medium": 410,
+        "high": 490
+      }
     }
   ],
   "bookings": [
@@ -402,5 +1003,22 @@
       "totalSpent": 505,
       "lastBookingDate": "2026-11-25"
     }
-  ]
+  ],
+  "seasonConfig": {
+    "activeMode": "auto",
+    "monthSeasons": {
+      "1": "low",
+      "2": "low",
+      "3": "low",
+      "4": "medium",
+      "5": "medium",
+      "6": "high",
+      "7": "high",
+      "8": "high",
+      "9": "high",
+      "10": "medium",
+      "11": "low",
+      "12": "low"
+    }
+  }
 }
