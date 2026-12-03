@@ -26,3 +26,6 @@ yarn-error.log*
 
 # Local Env Files
 .env*.local
+
+# Données du site (réservations, clients) : propres à chaque serveur
+/data/db.json

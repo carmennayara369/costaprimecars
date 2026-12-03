@@ -25,7 +25,6 @@ import {
   Car,
   Anchor,
   Check,
-  CreditCard,
   Lock,
   ArrowRight,
   AlertCircle,
@@ -59,9 +58,6 @@ export default function BookingPage() {
   );
   const [selectedInsurance, setSelectedInsurance] = useState<InsuranceOption>('comfort');
   const [selectedExtras, setSelectedExtras] = useState<string[]>([]);
-  const [paymentMethod, setPaymentMethod] = useState<'card_online' | 'on_arrival'>(
-    discountParam === 15 ? 'card_online' : 'card_online'
-  );
 
   // Coordonnées client
   const [customerName, setCustomerName] = useState('');
@@ -71,12 +67,6 @@ export default function BookingPage() {
   const [licenseNumber, setLicenseNumber] = useState('');
   const [flightNumber, setFlightNumber] = useState('');
   const [notes, setNotes] = useState('');
-
-  // Coordonnées carte de paiement (Simulation passerelle)
-  const [cardNumber, setCardNumber] = useState('');
-  const [cardExpiry, setCardExpiry] = useState('');
-  const [cardCvc, setCardCvc] = useState('');
-  const [cardHolder, setCardHolder] = useState('');
 
   // Statut soumission
   const [submitting, setSubmitting] = useState(false);
@@ -150,7 +140,7 @@ export default function BookingPage() {
   const seasonMeta = SEASON_INFO[season];
   const effectiveDailyRate = isCharter
     ? getCharterPrice(vehicle, charterFormula)
-    : paymentMethod === 'card_online'
+    : discountParam === 15
     ? Math.round(seasonBaseRate * 0.85 * 100) / 100
     : seasonBaseRate;
   const baseRentalPrice = isCharter
@@ -177,7 +167,7 @@ export default function BookingPage() {
   }, 0);
 
   const grandTotal = baseRentalPrice + totalInsurancePrice + totalExtrasPrice;
-  // Charter : acompte (50 %) à régler en ligne, solde avant le départ
+  // Charter : acompte (50 %) demandé après la réservation, solde avant le départ
   const amountDueNow = isCharter
     ? Math.round((grandTotal * charterRates.depositPercent) / 100)
     : grandTotal;
@@ -199,28 +189,7 @@ export default function BookingPage() {
     setSubmitting(true);
 
     try {
-      // 1. Si paiement par carte en ligne sélectionné, simuler le passage passerelle
-      if (paymentMethod === 'card_online') {
-        const payRes = await fetch('/api/payment/simulate', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            cardNumber,
-            expiry: cardExpiry,
-            cvc: cardCvc,
-            amount: amountDueNow,
-            bookingNumber: 'TEMP',
-          }),
-        });
-        const payData = await payRes.json();
-        if (!payData.success) {
-          alert(`Erreur de paiement : ${payData.error}`);
-          setSubmitting(false);
-          return;
-        }
-      }
-
-      // 2. Créer la réservation dans la base de données
+      // Créer la réservation dans la base de données
       const bookingPayload = {
         vehicleId: vehicle.id,
         vehicleType: vehicle.type,
@@ -241,14 +210,9 @@ export default function BookingPage() {
         customerCountry,
         drivingLicenseNumber: licenseNumber,
         flightNumber,
-        status: 'confirmed',
-        paymentStatus:
-          paymentMethod === 'card_online'
-            ? isCharter
-              ? 'deposit_paid'
-              : 'fully_paid'
-            : 'unpaid',
-        paymentMethod,
+        status: isCharter ? 'pending' : 'confirmed',
+        paymentStatus: 'unpaid',
+        paymentMethod: 'on_arrival',
         insuranceType: selectedInsurance,
         extras: selectedExtras.map((id) => {
           const item = applicableExtras.find((e) => e.id === id);
@@ -328,8 +292,8 @@ export default function BookingPage() {
               <div className="flex justify-between border-b pb-2">
                 <span className="text-slate-500">Paiement :</span>
                 <span className="font-bold text-emerald-600">
-                  {confirmedBooking.paymentStatus === 'fully_paid'
-                    ? 'Payé en ligne par carte (Total : ' + confirmedBooking.totalPrice + '€)'
+                  {isCharter
+                    ? 'Acompte à régler : nous vous contactons (Total : ' + confirmedBooking.totalPrice + '€)'
                     : 'À régler à l’arrivée (' + confirmedBooking.totalPrice + '€)'}
                 </span>
               </div>
@@ -437,7 +401,7 @@ export default function BookingPage() {
                 <div className="flex items-start gap-2 bg-emerald-50 border border-emerald-100 text-emerald-800 text-xs rounded-xl p-3">
                   <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5" />
                   <span>
-                    <strong>Réservation simple :</strong> un acompte de {charterRates.depositPercent} % garantit votre date. Le solde est à régler avant le départ.
+                    <strong>Réservation simple :</strong> nous vous contactons pour régler l’acompte de {charterRates.depositPercent} % qui garantit votre date. Le solde est à régler avant le départ.
                   </span>
                 </div>
               </div>
@@ -685,112 +649,17 @@ export default function BookingPage() {
                     <Lock className="w-6 h-6" />
                   </div>
                   <div>
-                    <h3 className="text-lg font-black text-slate-900">4. Mode de Paiement Sécurisé</h3>
-                    <p className="text-xs text-slate-500">Chiffrement SSL 256-bit garanti.</p>
+                    <h3 className="text-lg font-black text-slate-900">4. Paiement</h3>
+                    <p className="text-xs text-slate-500">Aucune carte bancaire n’est demandée sur le site.</p>
                   </div>
                 </div>
               </div>
 
-              {/* Sélecteur de méthode */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <label
-                  className={`p-4 rounded-2xl border-2 cursor-pointer flex items-center gap-3 transition-all ${
-                    paymentMethod === 'card_online'
-                      ? 'border-prime-500 bg-prime-50/30'
-                      : 'border-slate-200 hover:border-slate-300'
-                  }`}
-                >
-                  <input
-                    type="radio"
-                    name="paymethod"
-                    checked={paymentMethod === 'card_online'}
-                    onChange={() => setPaymentMethod('card_online')}
-                    className="text-prime-500 focus:ring-prime-500"
-                  />
-                  <div>
-                    <span className="font-bold text-sm text-slate-900 flex items-center gap-2">
-                      <CreditCard className="w-4 h-4 text-prime-500" /> Carte Bancaire en Ligne
-                    </span>
-                    <span className="text-xs text-slate-500">Règlement instantané sécurisé</span>
-                  </div>
-                </label>
-
-                {!isCharter && (
-                <label
-                  className={`p-4 rounded-2xl border-2 cursor-pointer flex items-center gap-3 transition-all ${
-                    paymentMethod === 'on_arrival'
-                      ? 'border-prime-500 bg-prime-50/30'
-                      : 'border-slate-200 hover:border-slate-300'
-                  }`}
-                >
-                  <input
-                    type="radio"
-                    name="paymethod"
-                    checked={paymentMethod === 'on_arrival'}
-                    onChange={() => setPaymentMethod('on_arrival')}
-                    className="text-prime-500 focus:ring-prime-500"
-                  />
-                  <div>
-                    <span className="font-bold text-sm text-slate-900">Paiement à l’Arrivée</span>
-                    <span className="text-xs text-slate-500">Règlement en agence / remise des clés</span>
-                  </div>
-                </label>
-                )}
-              </div>
-
-              {/* Formulaire carte bancaire (si sélectionné) */}
-              {paymentMethod === 'card_online' && (
-                <div className="bg-slate-50 p-5 rounded-2xl border border-slate-200 space-y-4">
-                  <div className="flex justify-between items-center text-xs text-slate-500">
-                    <span className="font-bold uppercase tracking-wider text-slate-700">Passerelle de paiement en ligne</span>
-                    <span>Visa, Mastercard, Amex acceptées</span>
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-bold text-slate-700 uppercase mb-1">
-                      Numéro de Carte
-                    </label>
-                    <input
-                      type="text"
-                      required={paymentMethod === 'card_online'}
-                      placeholder="4532 •••• •••• 8892"
-                      value={cardNumber}
-                      onChange={(e) => setCardNumber(e.target.value)}
-                      className="w-full bg-white border border-slate-300 rounded-xl px-4 py-2.5 text-sm font-semibold outline-none focus:ring-2 focus:ring-prime-500"
-                    />
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-xs font-bold text-slate-700 uppercase mb-1">
-                        Date Expiration (MM/AA)
-                      </label>
-                      <input
-                        type="text"
-                        required={paymentMethod === 'card_online'}
-                        placeholder="12/28"
-                        value={cardExpiry}
-                        onChange={(e) => setCardExpiry(e.target.value)}
-                        className="w-full bg-white border border-slate-300 rounded-xl px-4 py-2.5 text-sm font-semibold outline-none focus:ring-2 focus:ring-prime-500"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-bold text-slate-700 uppercase mb-1">
-                        Cryptogramme CVC
-                      </label>
-                      <input
-                        type="text"
-                        required={paymentMethod === 'card_online'}
-                        placeholder="123"
-                        maxLength={4}
-                        value={cardCvc}
-                        onChange={(e) => setCardCvc(e.target.value)}
-                        className="w-full bg-white border border-slate-300 rounded-xl px-4 py-2.5 text-sm font-semibold outline-none focus:ring-2 focus:ring-prime-500"
-                      />
-                    </div>
-                  </div>
-                </div>
-              )}
+              <p className="p-4 rounded-2xl border-2 border-prime-500 bg-prime-50/30 text-sm text-slate-700">
+                {isCharter
+                  ? `Nous vous contactons pour le règlement de l’acompte de ${amountDueNow}€.`
+                  : 'Règlement à l’arrivée, en agence ou à la remise des clés.'}
+              </p>
             </div>
 
             {/* Bouton de confirmation */}
@@ -805,7 +674,7 @@ export default function BookingPage() {
                 <>
                   <span>
                     {isCharter
-                      ? `Payer l’acompte de ${amountDueNow}€`
+                      ? `Demander la réservation (acompte ${amountDueNow}€)`
                       : `Confirmer la Réservation (${grandTotal}€)`}
                   </span>
                   <ArrowRight className="w-6 h-6" />
@@ -911,7 +780,7 @@ export default function BookingPage() {
                     {isCharter
                       ? `Charter ${charterFormula === '8h' ? '8 heures' : '4 heures'} (tout inclus)`
                       : `Location (${totalDays}j × ${effectiveDailyRate}€${
-                          paymentMethod === 'card_online' ? ' • -15% online' : ''
+                          discountParam === 15 ? ' • -15% online' : ''
                         })`}
                   </span>
                   <span className="font-bold text-slate-900">{baseRentalPrice}€</span>

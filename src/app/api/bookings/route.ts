@@ -46,7 +46,8 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const booking = createBooking(body);
+    // Pas de paiement en ligne : le client ne peut pas déclarer une réservation payée
+    const booking = createBooking({ ...body, paymentStatus: 'unpaid', paymentMethod: 'on_arrival' });
     return NextResponse.json({ success: true, booking }, { status: 201 });
   } catch (err: any) {
     return NextResponse.json({ success: false, error: err.message }, { status: 400 });
