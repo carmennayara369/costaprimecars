@@ -197,4 +197,12 @@ export const DATA_TEXTS: Record<string, [string, string]> = {
   "Cabine Master climatisée": ["Camarote principal climatizado", "Air-conditioned master cabin"],
   "Cabine invités (3 couchages)": ["Camarote de invitados (3 plazas)", "Guest cabin (sleeps 3)"],
   "Plan des ponts & cabines": ["Plano de cubiertas y camarotes", "Deck and cabin plan"],
+  "En pleine navigation": ["En plena navegación", "Under way"],
+  "Vue arrière et plateforme de bain": ["Vista de popa y plataforma de baño", "Stern view and swim platform"],
+  "À quai au coucher du soleil": ["Atracado al atardecer", "Docked at sunset"],
+  "Poupe et cockpit au port": ["Popa y bañera en puerto", "Stern and cockpit in the marina"],
+  "Bain de soleil à l’avant": ["Solárium de proa", "Bow sun deck"],
+  "Apéritif à bord": ["Aperitivo a bordo", "Drinks on board"],
+  "Cuisine équipée": ["Cocina equipada", "Fitted galley"],
+  "Salle d’eau avec douche": ["Baño con ducha", "Bathroom with shower"],
 };

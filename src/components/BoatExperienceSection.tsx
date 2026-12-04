@@ -29,13 +29,28 @@ interface BoatExperienceSectionProps {
   yacht?: Vehicle;
 }
 
-const PHOTO_CAPTIONS = [
-  'Vue aérienne en navigation',
-  'Cockpit extérieur en teck & toit panoramique',
-  'Cabine Master climatisée',
-  'Cabine invités (3 couchages)',
-  'Plan des ponts & cabines',
-];
+// Légendes par fichier, pour rester justes quel que soit l’ordre de la galerie
+const PHOTO_CAPTIONS: Record<string, string> = {
+  'cranchi-44t-aerial': 'Vue aérienne en navigation',
+  'cranchi-44t-cockpit': 'Cockpit extérieur en teck & toit panoramique',
+  'cranchi-44t-master-cabin': 'Cabine Master climatisée',
+  'cranchi-44t-guest-cabin': 'Cabine invités (3 couchages)',
+  'cranchi-44t-layout': 'Plan des ponts & cabines',
+  'cranchi-44-from-above': 'En pleine navigation',
+  'cranchi-44-cruising': 'Vue arrière et plateforme de bain',
+  'cranchi-44-marina-side': 'À quai au coucher du soleil',
+  'cranchi-44-marina-stern': 'Poupe et cockpit au port',
+  'cranchi-44-bow-deck-portrait': 'Bain de soleil à l’avant',
+  'cranchi-44-champagne-portrait': 'Apéritif à bord',
+  'cranchi-44-name-amore': 'Amore',
+  'cranchi-44-kitchen-portrait': 'Cuisine équipée',
+  'cranchi-44-bathroom-portrait': 'Salle d’eau avec douche',
+};
+
+const captionOf = (src = '') => PHOTO_CAPTIONS[src.split('/').pop()!.replace(/\.\w+(\?.*)?$/, '')] ?? '';
+
+// Photos verticales et plan des ponts : affichés entiers
+const isContained = (src = '') => src.includes('layout') || src.includes('-portrait');
 
 const FALLBACK_PHOTOS = [
   '/assets/boats/cranchi-44t-aerial.jpg',
@@ -233,10 +248,10 @@ export default function BoatExperienceSection({ yacht }: BoatExperienceSectionPr
             <div className="rounded-3xl overflow-hidden border border-slate-200 shadow-lg relative aspect-[16/11] bg-white">
               <img
                 src={photos[activeIdx]}
-                alt={`Yacht Cranchi 44 - ${d(PHOTO_CAPTIONS[activeIdx])}`}
+                alt={`Yacht Cranchi 44 - ${d(captionOf(photos[activeIdx]))}`}
                 className={`w-full h-full ${
-                  photos[activeIdx]?.includes('layout')
-                    ? 'object-contain bg-white p-3'
+                  isContained(photos[activeIdx])
+                    ? 'object-contain bg-slate-100 pb-14'
                     : 'object-cover'
                 }`}
               />
@@ -260,7 +275,7 @@ export default function BoatExperienceSection({ yacht }: BoatExperienceSectionPr
 
               <div className="absolute bottom-3 left-3 right-3 bg-white/90 backdrop-blur-md border border-slate-200/80 rounded-2xl px-4 py-2.5 flex items-center justify-between text-xs">
                 <span className="font-extrabold text-slate-900">
-                  {d(PHOTO_CAPTIONS[activeIdx]) || `${activeIdx + 1}`}
+                  {d(captionOf(photos[activeIdx]))}
                 </span>
                 <span className="font-bold text-prime-600">
                   {activeIdx + 1} / {photos.length}
@@ -268,13 +283,13 @@ export default function BoatExperienceSection({ yacht }: BoatExperienceSectionPr
               </div>
             </div>
 
-            <div className="grid grid-cols-5 gap-2.5">
+            <div className="grid grid-cols-5 sm:grid-cols-7 gap-2">
               {photos.map((src, idx) => (
                 <button
                   key={idx}
                   type="button"
                   onClick={() => setActiveIdx(idx)}
-                  className={`relative aspect-[16/11] rounded-2xl overflow-hidden border-2 transition-all cursor-pointer bg-white ${
+                  className={`relative aspect-[16/11] rounded-xl overflow-hidden border-2 transition-all cursor-pointer bg-white ${
                     activeIdx === idx
                       ? 'border-prime-500 ring-2 ring-prime-500/25'
                       : 'border-slate-200 opacity-75 hover:opacity-100'

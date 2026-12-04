@@ -701,11 +701,13 @@ export default function BookingPage() {
                   className={`w-full h-44 rounded-2xl shadow-sm mb-2.5 ${
                     vehicle.image.startsWith('/assets/fleet/')
                       ? 'object-contain bg-white border border-slate-100 p-2'
+                      : /layout|-portrait/.test(vehicle.gallery?.[activePhotoIdx] ?? '')
+                      ? 'object-contain bg-slate-100'
                       : 'object-cover'
                   }`}
                 />
                 {vehicle.gallery && vehicle.gallery.length > 1 && (
-                  <div className="flex gap-2 mb-3">
+                  <div className="flex flex-wrap gap-2 mb-3">
                     {vehicle.gallery.map((photo, idx) => (
                       <button
                         key={idx}
