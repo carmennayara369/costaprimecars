@@ -2,6 +2,8 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import TransmissionBadge from '@/components/TransmissionBadge';
+import SaleEditor from '@/components/SaleEditor';
 import { Vehicle, VehicleType } from '@/types';
 import { buildDefaultSeasonalRates, getVehicleSeasonalRates } from '@/lib/pricing';
 import {
@@ -128,6 +130,22 @@ export default function FleetAdminPage() {
       }
     } catch {
       alert('Erreur modification statut');
+    }
+  };
+
+  const handleTransmissionChange = async (id: string, transmission: 'automatic' | 'manual') => {
+    try {
+      const res = await fetch(`/api/vehicles/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ transmission }),
+      });
+      const data = await res.json();
+      if (data.success && data.vehicle) {
+        setVehicles((prev) => prev.map((v) => (v.id === id ? data.vehicle : v)));
+      }
+    } catch {
+      alert('Erreur modification de la boîte');
     }
   };
 
@@ -333,6 +351,7 @@ export default function FleetAdminPage() {
               <div>
                 {/* Image */}
                 <div className="relative h-44 w-full bg-white border-b border-slate-100">
+                  <TransmissionBadge vehicle={vehicle} className="top-3 right-3" />
                   <img
                     src={vehicle.image}
                     alt={vehicle.name}
@@ -366,7 +385,7 @@ export default function FleetAdminPage() {
                     <p className="text-xs text-slate-500 mt-0.5">
                       {isBoat
                         ? `${vehicle.lengthMeters}m • ${vehicle.enginePowerHp} CV • ${vehicle.seats} pers.`
-                        : `${vehicle.horsePower ? `${vehicle.horsePower} CV • ` : ''}${vehicle.seats} pl. • ${vehicle.transmission} • ${vehicle.colorLabel || vehicle.fuel}`}
+                        : `${vehicle.horsePower ? `${vehicle.horsePower} CV • ` : ''}${vehicle.seats} pl. • ${vehicle.colorLabel || vehicle.fuel}`}
                     </p>
                   </div>
 
@@ -512,6 +531,38 @@ export default function FleetAdminPage() {
                       </div>
                     )}
                   </div>
+                  )}
+
+                  {!isBoat && (
+                    <div>
+                      <span className="text-[10px] uppercase font-bold text-slate-400 block mb-1">
+                        Boîte de vitesses :
+                      </span>
+                      <div className="grid grid-cols-2 gap-1.5">
+                        {(['manual', 'automatic'] as const).map((value) => (
+                          <button
+                            key={value}
+                            type="button"
+                            aria-pressed={vehicle.transmission === value}
+                            onClick={() => handleTransmissionChange(vehicle.id, value)}
+                            className={`py-1.5 rounded-xl text-xs font-bold border cursor-pointer ${
+                              vehicle.transmission === value
+                                ? 'bg-slate-900 text-white border-slate-900'
+                                : 'bg-white text-slate-600 border-slate-200 hover:border-slate-400'
+                            }`}
+                          >
+                            {value === 'manual' ? 'M · Manuelle' : 'A · Automatique'}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {vehicle.type === 'car' && (
+                    <SaleEditor
+                      vehicle={vehicle}
+                      onSaved={(saved) => setVehicles((prev) => prev.map((v) => (v.id === saved.id ? saved : v)))}
+                    />
                   )}
 
                   {/* Statut Selector */}

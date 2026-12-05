@@ -69,7 +69,53 @@ export interface Vehicle {
   features: string[];
   status: 'available' | 'rented' | 'maintenance' | 'hidden';
   registrationNumber?: string;
+  // Vente du véhicule (onglet « Acheter » de la fiche)
+  forSale?: boolean;
+  salePrice?: number;
+  saleYear?: number;
+  saleMileageKm?: number;
 }
+
+/** État d'une partie du véhicule lors de l'état des lieux. */
+export interface InspectionZone {
+  state: 'ok' | 'defect';
+  note?: string;
+}
+
+export interface InspectionPhoto {
+  id: string;
+  zone?: string;
+  createdAt: string;
+}
+
+export interface Inspection {
+  token: string; // lien personnel du client
+  zones: Record<string, InspectionZone>;
+  mileageKm?: number;
+  fuelLevel?: number; // en huitièmes : 8 = plein
+  notes?: string;
+  photos: InspectionPhoto[];
+  updatedAt: string;
+  approval?: { name: string; at: string };
+  charges?: ReturnCharges; // état des lieux de retour uniquement
+}
+
+/** Décompte de fin de contrat, calculé à l'enregistrement du retour. */
+export interface ReturnCharges {
+  drivenKm?: number;
+  includedKm: number;
+  extraKm: number;
+  extraKmPrice: number;
+  extraKmAmount: number;
+  fuelAmount: number;
+  cleaningAmount: number;
+  damageAmount: number;
+  otherAmount: number;
+  note?: string;
+  total: number;
+}
+
+export type InspectionPhase = 'departure' | 'return';
 
 export type InsuranceOption = 'basic' | 'comfort' | 'premium';
 
@@ -118,6 +164,8 @@ export interface Booking {
   extras: { id: string; name: string; price: number }[];
   notes?: string;
   createdAt: string;
+  inspection?: Inspection;
+  returnInspection?: Inspection;
 }
 
 export interface Customer {

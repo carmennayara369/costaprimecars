@@ -5,6 +5,10 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useSearchParams, useRouter } from 'next/navigation';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import TransmissionBadge from '@/components/TransmissionBadge';
+import PurchasePanel from '@/components/PurchasePanel';
+import RentalTerms from '@/components/RentalTerms';
+import { DEFAULT_EXTRA_KM_PRICE } from '@/lib/terms';
 import { Vehicle, InsuranceOption, SeasonConfig } from '@/types';
 import { EXTRA_SERVICES, LOCATIONS } from '@/lib/data';
 import {
@@ -50,6 +54,8 @@ export default function BookingPage() {
   const [vehicle, setVehicle] = useState<Vehicle | null>(null);
   const [seasonConfig, setSeasonConfig] = useState<SeasonConfig>(DEFAULT_SEASON_CONFIG);
   const [activePhotoIdx, setActivePhotoIdx] = useState(0);
+  const [cardFace, setCardFace] = useState<'rental' | 'sale'>('rental');
+  const [extraKmPrice, setExtraKmPrice] = useState(DEFAULT_EXTRA_KM_PRICE);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -95,6 +101,10 @@ export default function BookingPage() {
       }
     }
     loadVehicle();
+    fetch('/api/settings')
+      .then((res) => res.json())
+      .then((data) => data.success && setExtraKmPrice(data.extraKmPrice))
+      .catch(() => {});
   }, [vehicleId]);
 
   if (loading) {
@@ -665,6 +675,29 @@ export default function BookingPage() {
               </p>
             </div>
 
+            {vehicle.type !== 'boat' && (
+              <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200/80 space-y-5">
+                <h3 className="text-lg font-black text-slate-900">{t("Conditions de location", "Condiciones de alquiler", "Rental terms")}</h3>
+                <RentalTerms extraKmPrice={extraKmPrice} days={totalDays} />
+              </div>
+            )}
+
+            {vehicle.type !== 'boat' && (
+              <label className="flex items-start gap-2.5 text-sm text-slate-700 cursor-pointer">
+                <input type="checkbox" required className="mt-0.5 w-4 h-4 accent-prime-500" />
+                <span>
+                  {t("J’ai lu et j’accepte les", "He leído y acepto las", "I have read and accept the")}{' '}
+                  <a href="/conditions#location" target="_blank" className="font-bold text-prime-600 underline">
+                    {t("conditions générales", "condiciones generales", "terms and conditions")}
+                  </a>{' '}
+                  {t("et les", "y las", "and the")}{' '}
+                  <a href="/conditions#assurance" target="_blank" className="font-bold text-prime-600 underline">
+                    {t("conditions d’assurance", "condiciones del seguro", "insurance terms")}
+                  </a>.
+                </span>
+              </label>
+            )}
+
             {/* Bouton de confirmation */}
             <button
               type="submit"
@@ -688,9 +721,38 @@ export default function BookingPage() {
 
           {/* DROITE : Récapitulatif Sticky (1 col) */}
           <div className="space-y-6">
-            <div className="bg-white rounded-3xl p-6 shadow-md border border-slate-200/80 sticky top-28 space-y-6">
+            <div className="sticky top-28 [perspective:1200px]">
+            {vehicle.forSale && (
+              <div role="tablist" className="flex gap-1 px-4">
+                {(['rental', 'sale'] as const).map((face) => (
+                  <button
+                    key={face}
+                    type="button"
+                    role="tab"
+                    aria-selected={cardFace === face}
+                    onClick={() => setCardFace(face)}
+                    className={`flex-1 rounded-t-2xl border border-b-0 py-2.5 text-xs font-black uppercase tracking-wider cursor-pointer transition-colors ${
+                      cardFace === face
+                        ? 'bg-prime-500 border-prime-500 text-white'
+                        : 'bg-white border-slate-200 text-slate-500 hover:text-slate-900'
+                    }`}
+                  >
+                    {face === 'rental'
+                      ? t("Location", "Alquiler", "Rental")
+                      : t("Acheter ce véhicule", "Comprar", "Buy this car")}
+                  </button>
+                ))}
+              </div>
+            )}
+            {vehicle.forSale && cardFace === 'sale' ? (
+              <div key="sale" className="card-flip bg-white rounded-3xl p-6 shadow-md border border-slate-200/80">
+                <PurchasePanel vehicle={vehicle} />
+              </div>
+            ) : (
+            <div key="rental" className={`${vehicle.forSale ? 'card-flip ' : ''}bg-white rounded-3xl p-6 shadow-md border border-slate-200/80 space-y-6`}>
               {/* Photo & Modèle */}
-              <div>
+              <div className="relative">
+                <TransmissionBadge vehicle={vehicle} className="top-2 right-2" />
                 <img
                   src={
                     vehicle.gallery && vehicle.gallery.length > 0
@@ -850,6 +912,8 @@ export default function BookingPage() {
                     : t("Remise des clés sans attente dès votre vol.", "Entrega de llaves sin esperas al aterrizar.", "Keys handed over without waiting when you land.")}
                 </p>
               </div>
+            </div>
+            )}
             </div>
           </div>
         </form>

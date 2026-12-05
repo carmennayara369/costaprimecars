@@ -51,3 +51,13 @@ h1, h2, h3, h4, h5, h6, .font-display {
 
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* Carte de la fiche qui pivote entre location et achat */
+@keyframes card-flip {
+  from { transform: rotateY(90deg); opacity: 0.4; }
+  to { transform: rotateY(0); opacity: 1; }
+}
+.card-flip { animation: card-flip 0.4s ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .card-flip { animation: none; }
+}

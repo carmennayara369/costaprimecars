@@ -76,7 +76,7 @@ export default function HomeClientInteractive({
                 </li>
                 <li className="flex items-center gap-2">
                   <span className="text-slate-400 font-bold">•</span>
-                  <span>{t("Kilométrage illimité", "Kilometraje ilimitado", "Unlimited mileage")}</span>
+                  <span>{t("250 km par jour inclus", "250 km al día incluidos", "250 km per day included")}</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <span className="text-slate-400 font-bold">•</span>

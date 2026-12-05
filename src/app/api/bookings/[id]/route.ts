@@ -21,7 +21,8 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
   if (denied) return denied;
 
   try {
-    const body = await request.json();
+    // L'état des lieux a sa propre route (verrouillage après approbation)
+    const { inspection, returnInspection, id: _id, ...body } = await request.json();
     const updated = updateBooking(id, body);
     if (!updated) {
       return NextResponse.json({ success: false, error: 'Réservation non trouvée' }, { status: 404 });

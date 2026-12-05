@@ -3,12 +3,14 @@ import path from 'path';
 import { Vehicle, Booking, Customer, SeasonConfig, SeasonalRates, CharterRates } from '@/types';
 import { INITIAL_VEHICLES, INITIAL_BOOKINGS } from './data';
 import { DEFAULT_SEASON_CONFIG, getVehicleSeasonalRates } from './pricing';
+import { DEFAULT_EXTRA_KM_PRICE } from './terms';
 
 interface DatabaseSchema {
   vehicles: Vehicle[];
   bookings: Booking[];
   customers: Customer[];
   seasonConfig?: SeasonConfig;
+  settings?: { extraKmPrice?: number };
 }
 
 const DB_FILE = path.join(process.cwd(), 'data', 'db.json');
@@ -229,6 +231,17 @@ export function updateSeasonConfig(config: SeasonConfig): SeasonConfig {
   db.seasonConfig = config;
   saveDatabase(db);
   return db.seasonConfig;
+}
+
+export function getExtraKmPrice(): number {
+  return getDatabase().settings?.extraKmPrice ?? DEFAULT_EXTRA_KM_PRICE;
+}
+
+export function updateExtraKmPrice(extraKmPrice: number): number {
+  const db = getDatabase();
+  db.settings = { ...db.settings, extraKmPrice };
+  saveDatabase(db);
+  return extraKmPrice;
 }
 
 export function bulkUpdateVehiclePricing(

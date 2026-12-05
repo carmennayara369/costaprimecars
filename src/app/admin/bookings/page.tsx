@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
 import { Booking } from '@/types';
 import {
   ClipboardList,
@@ -15,6 +16,7 @@ import {
   Plane,
   Eye,
   X,
+  Car,
 } from 'lucide-react';
 
 export default function BookingsAdminPage() {
@@ -316,6 +318,28 @@ export default function BookingsAdminPage() {
                 </div>
               )}
 
+              {selectedBooking.vehicleType !== 'boat' &&
+                (
+                  [
+                    ['departure', 'État des lieux avant remise des clés', selectedBooking.inspection],
+                    ['return', 'État des lieux de retour et clôture', selectedBooking.returnInspection],
+                  ] as const
+                ).map(([phase, label, report]) => (
+                  <Link
+                    key={phase}
+                    href={`/admin/bookings/${selectedBooking.id}/inspection?phase=${phase}`}
+                    className="flex items-center justify-between gap-3 p-4 rounded-2xl border-2 border-prime-200 bg-prime-50/50 hover:border-prime-500"
+                  >
+                    <span className="flex items-center gap-2 font-bold text-slate-900 text-sm">
+                      <Car className="w-5 h-5 text-prime-600" />
+                      {label}
+                    </span>
+                    <span className="font-bold text-slate-600">
+                      {report?.approval ? '✅ Approuvé par le client' : report ? '⏳ En attente d’approbation' : 'À faire'}
+                    </span>
+                  </Link>
+                ))}
+
               {/* Actions Gérant */}
               <div className="pt-4 border-t border-slate-200 space-y-3">
                 <span className="text-xs font-bold uppercase text-slate-700 block">
@@ -329,13 +353,27 @@ export default function BookingsAdminPage() {
                     Confirmer
                   </button>
                   <button
-                    onClick={() => handleUpdateStatus(selectedBooking.id, 'in_progress')}
+                    onClick={() => {
+                      if (
+                        selectedBooking.vehicleType !== 'boat' &&
+                        !selectedBooking.inspection?.approval &&
+                        !confirm('L’état des lieux n’est pas approuvé par le client. Remettre les clés quand même ?')
+                      ) return;
+                      handleUpdateStatus(selectedBooking.id, 'in_progress');
+                    }}
                     className="py-2.5 px-3 bg-blue-500 hover:bg-blue-600 text-white rounded-xl font-bold"
                   >
                     Clés Remises
                   </button>
                   <button
-                    onClick={() => handleUpdateStatus(selectedBooking.id, 'completed', 'fully_paid')}
+                    onClick={() => {
+                      if (
+                        selectedBooking.vehicleType !== 'boat' &&
+                        !selectedBooking.returnInspection?.approval &&
+                        !confirm('L’état des lieux de retour n’est pas approuvé par le client. Clôturer quand même ?')
+                      ) return;
+                      handleUpdateStatus(selectedBooking.id, 'completed', 'fully_paid');
+                    }}
                     className="py-2.5 px-3 bg-slate-800 hover:bg-slate-900 text-white rounded-xl font-bold"
                   >
                     Clôturer & Payé

@@ -3,6 +3,7 @@
 import { useI18n } from '@/lib/i18n';
 import React, { useState } from 'react';
 import Link from 'next/link';
+import TransmissionBadge from './TransmissionBadge';
 import { SeasonConfig, Vehicle } from '@/types';
 import {
   DEFAULT_SEASON_CONFIG,
@@ -110,7 +111,11 @@ export default function VehicleCard({
 
   const options = isCharter
     ? [t("Skipper, TVA et carburant inclus", "Skipper, IVA y carburante incluidos", "Skipper, VAT and fuel included"), t("Boissons et snacks", "Bebidas y snacks", "Drinks and snacks"), 'Paddle surf', `${t("Acompte", "Señal", "Deposit")} ${charter!.depositPercent} %`]
-    : vehicle.features.slice(0, 4).map((feature) => d(feature));
+    : vehicle.features
+        // La boîte est déjà indiquée par le symbole et les caractéristiques
+        .filter((feature) => !feature.startsWith('Boîte '))
+        .slice(0, 4)
+        .map((feature) => d(feature));
 
   const priceRow = (label: string, value: string, strong = false) => (
     <div className="flex items-baseline justify-between gap-3">
@@ -125,6 +130,7 @@ export default function VehicleCard({
     <article className="bg-white rounded-2xl border border-slate-100 p-5 sm:p-7 grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 items-center">
       {/* Photo */}
       <div className="relative w-full max-w-xs mx-auto h-44 flex items-center justify-center">
+        <TransmissionBadge vehicle={vehicle} className="top-0 right-0" />
         <img
           src={photos[photoIdx]}
           alt={d(vehicle.name)}

@@ -6,6 +6,10 @@ import { isAdminRequest } from '@/lib/auth';
 // Les routes API admin vérifient en plus la session elles-mêmes (requireAdmin).
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  // État des lieux : ouvert au client, protégé par le lien secret vérifié dans la route
+  if (pathname.startsWith('/etat-des-lieux/') || pathname.startsWith('/api/etat-des-lieux/')) {
+    return NextResponse.next();
+  }
   const isAdminPage = pathname === '/admin' || pathname.startsWith('/admin/');
   if (!isAdminPage && process.env.SITE_PRIVE !== '1') return NextResponse.next();
 

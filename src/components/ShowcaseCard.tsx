@@ -2,6 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
+import TransmissionBadge from './TransmissionBadge';
 import { ArrowRight } from 'lucide-react';
 import { useI18n } from '@/lib/i18n';
 import { SeasonConfig, Vehicle } from '@/types';
@@ -57,10 +58,11 @@ export default function ShowcaseCard({
   return (
     <Link href={href} className="group block">
       <div
-        className={`aspect-[4/3] overflow-hidden rounded-2xl bg-white border border-slate-100 ${
+        className={`relative aspect-[4/3] overflow-hidden rounded-2xl bg-white border border-slate-100 ${
           isFullPhoto ? '' : 'p-3'
         }`}
       >
+        <TransmissionBadge vehicle={vehicle} className="top-3 right-3" />
         <img
           src={vehicle.image}
           alt={d(vehicle.name)}

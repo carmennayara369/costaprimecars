@@ -111,7 +111,7 @@ export default function Footer() {
             <div className="flex items-center gap-4 bg-white p-3 rounded-2xl border border-slate-200 shadow-sm">
               <div className="p-1 rounded-lg shrink-0 border border-slate-100">
                 <img
-                  src="https://api.qrserver.com/v1/create-qr-code/?size=80x80&data=https://www.costaprimecars.es&color=000000"
+                  src="https://api.qrserver.com/v1/create-qr-code/?size=80x80&data=https://www.costaprimecars.com&color=000000"
                   alt="QR Code Costa Prime Cars"
                   className="w-16 h-16"
                 />
@@ -119,7 +119,7 @@ export default function Footer() {
               <div className="text-[11px] text-slate-600 space-y-1">
                 <p className="font-bold text-slate-900">{t("Scannez pour réserver", "Escanea para reservar", "Scan to book")}</p>
                 <p className="text-slate-500">{t("Accès direct smartphone", "Acceso directo smartphone", "Direct smartphone access")}</p>
-                <p className="text-prime-600 font-bold">www.costaprimecars.es</p>
+                <p className="text-prime-600 font-bold">www.costaprimecars.com</p>
               </div>
             </div>
 
@@ -139,7 +139,8 @@ export default function Footer() {
         <div className="pt-8 flex flex-col sm:flex-row justify-between items-center text-xs text-slate-500 gap-4">
           <p>{t("© 2026 Costa Prime Cars. Tous droits réservés.", "© 2026 Costa Prime Cars. Todos los derechos reservados.", "© 2026 Costa Prime Cars. All rights reserved.")}</p>
           <div className="flex items-center gap-6">
-            <span className="hover:text-slate-700 cursor-pointer">{t("Conditions générales", "Términos y condiciones", "Terms and conditions")}</span>
+            <Link href="/conditions#location" className="hover:text-slate-700">{t("Conditions générales", "Condiciones generales", "Terms and conditions")}</Link>
+            <Link href="/conditions#assurance" className="hover:text-slate-700">{t("Assurance", "Seguro", "Insurance")}</Link>
             <span className="hover:text-slate-700 cursor-pointer">{t("Politique de confidentialité", "Política de privacidad", "Privacy policy")}</span>
             <span className="text-emerald-600 flex items-center gap-1 font-semibold">
               <ShieldCheck className="w-3.5 h-3.5" /> {t("Paiement sécurisé SSL 256 bits", "Pago seguro SSL 256 bits", "Secure SSL 256-bit payment")}

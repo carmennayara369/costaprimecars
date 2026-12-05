@@ -22,6 +22,7 @@ import {
   CloudSun,
   Snowflake,
 } from 'lucide-react';
+import ExtraKmSetting from '@/components/ExtraKmSetting';
 
 interface EditableRow {
   low: number;
@@ -312,6 +313,8 @@ export default function AdminPricingPage() {
           </button>
         </div>
       </div>
+
+      <ExtraKmSetting />
 
       {/* BLOC 1 : PILOTAGE DES SAISONS & CALENDRIER DES 12 MOIS */}
       <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-xs space-y-6">
