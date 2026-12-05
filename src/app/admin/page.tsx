@@ -109,7 +109,8 @@ export default function AdminDashboardPage() {
               <Calendar className="w-5 h-5" />
             </div>
           </div>
-          <div className="mt-4">
+          <div className="mt-4 flex items-end justify-between gap-3">
+            <div>
             <span className="text-3xl font-black text-slate-900">{activeBookingsCount}</span>
             <p className="text-xs text-slate-500 mt-1">
               {pendingBookingsCount > 0 ? (
@@ -118,6 +119,13 @@ export default function AdminDashboardPage() {
                 'Toutes confirmées'
               )}
             </p>
+            </div>
+            <Link
+              href="/admin/active"
+              className="flex items-center gap-1 bg-prime-500 hover:bg-prime-600 text-dark-900 font-bold px-4 py-2 rounded-xl text-xs uppercase"
+            >
+              Voir <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
           </div>
         </div>
 

@@ -12,6 +12,7 @@ import {
   ArrowLeft,
   Euro,
   LogOut,
+  KeyRound,
 } from 'lucide-react';
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
@@ -48,6 +49,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       name: 'Calendrier des Disponibilités',
       href: '/admin/calendar',
       icon: <Calendar className="w-5 h-5" />,
+    },
+    {
+      name: 'Réservations Actives',
+      href: '/admin/active',
+      icon: <KeyRound className="w-5 h-5" />,
     },
     {
       name: 'Gestion des Réservations',
