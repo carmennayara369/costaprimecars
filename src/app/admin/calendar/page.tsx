@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { Vehicle } from '@/types';
-import { Calendar as CalendarIcon, ChevronLeft, ChevronRight, Car, Anchor, Truck, MapPin, User, CheckCircle2 } from 'lucide-react';
+import { Calendar as CalendarIcon, ChevronLeft, ChevronRight, Car, Anchor, Truck, MapPin, User, CheckCircle2, Sparkles } from 'lucide-react';
 
 interface TimelineItem {
   vehicle: Vehicle;
@@ -22,7 +22,7 @@ interface TimelineItem {
 export default function AdminCalendarPage() {
   const [timeline, setTimeline] = useState<TimelineItem[]>([]);
   const [loading, setLoading] = useState(true);
-  const [filterType, setFilterType] = useState<'all' | 'car' | 'van' | 'boat'>('all');
+  const [filterType, setFilterType] = useState<'all' | 'ultra_premium' | 'car' | 'van' | 'boat'>('all');
 
   // Générer les 14 prochains jours pour la vue planning
   const [baseDate, setBaseDate] = useState(new Date('2026-11-18'));
@@ -35,10 +35,19 @@ export default function AdminCalendarPage() {
 
   const fetchTimeline = async () => {
     try {
-      const res = await fetch(`/api/calendar?type=${filterType}`);
+      // Ultra Premium est une catégorie de voitures, séparée comme dans la flotte
+      const type = filterType === 'ultra_premium' ? 'car' : filterType;
+      const res = await fetch(`/api/calendar?type=${type}`);
       const data = await res.json();
       if (data.success) {
-        setTimeline(data.timeline);
+        const isPremium = ({ vehicle }: TimelineItem) => vehicle.category === 'ultra_premium';
+        setTimeline(
+          filterType === 'ultra_premium'
+            ? data.timeline.filter(isPremium)
+            : filterType === 'car'
+            ? data.timeline.filter((item: TimelineItem) => !isPremium(item))
+            : data.timeline
+        );
       }
     } catch (err) {
       console.error(err);
@@ -102,7 +111,7 @@ export default function AdminCalendarPage() {
       </div>
 
       {/* Filter Type */}
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         <button
           onClick={() => setFilterType('all')}
           className={`px-4 py-2 rounded-xl text-xs font-bold uppercase transition-all ${
@@ -112,6 +121,16 @@ export default function AdminCalendarPage() {
           }`}
         >
           Toute la Flotte
+        </button>
+        <button
+          onClick={() => setFilterType('ultra_premium')}
+          className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-black uppercase transition-all ${
+            filterType === 'ultra_premium'
+              ? 'bg-prime-500 text-white'
+              : 'bg-prime-50 text-prime-700 border border-prime-200 hover:bg-prime-100'
+          }`}
+        >
+          <Sparkles className="w-3.5 h-3.5" /> Ultra Premium
         </button>
         <button
           onClick={() => setFilterType('car')}
