@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { Booking } from '@/types';
 import { ClipboardList, X, Car } from 'lucide-react';
 
-const STATUS_LABELS: Record<Booking['status'], string> = {
+export const STATUS_LABELS: Record<Booking['status'], string> = {
   pending: 'En attente',
   confirmed: 'Confirmée',
   in_progress: 'En cours',
