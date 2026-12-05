@@ -13,6 +13,7 @@ import {
   ArrowRight,
   Plane,
   AlertTriangle,
+  PlusCircle,
 } from 'lucide-react';
 
 export default function AdminDashboardPage() {
@@ -75,10 +76,16 @@ export default function AdminDashboardPage() {
           </p>
         </div>
 
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
+          <Link
+            href="/admin/new"
+            className="flex items-center gap-1.5 bg-gradient-to-r from-prime-500 to-prime-600 text-white font-black px-5 py-2.5 rounded-xl text-xs uppercase tracking-wider shadow-md shadow-prime-600/30 hover:brightness-105"
+          >
+            <PlusCircle className="w-4 h-4" /> Créer une réservation
+          </Link>
           <Link
             href="/admin/fleet"
-            className="bg-prime-500 hover:bg-prime-600 text-dark-900 font-bold px-4 py-2.5 rounded-xl text-xs uppercase tracking-wider shadow-sm transition-all"
+            className="bg-white border border-slate-200 hover:border-prime-500 text-slate-800 font-bold px-4 py-2.5 rounded-xl text-xs uppercase tracking-wider shadow-sm transition-all"
           >
             + Ajouter un Véhicule / Bateau
           </Link>

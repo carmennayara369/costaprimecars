@@ -312,7 +312,12 @@ export function createBooking(bookingData: Omit<Booking, 'id' | 'bookingNumber' 
   db.bookings.unshift(newBooking);
 
   // Mettre à jour ou créer le client
-  let customer = db.customers.find((c) => c.email.toLowerCase() === newBooking.customerEmail.toLowerCase());
+  // Sans e-mail (réservation saisie par le gérant), le client est reconnu à son téléphone
+  const email = newBooking.customerEmail.toLowerCase();
+  const digits = (phone: string) => phone.replace(/\D/g, '');
+  let customer = db.customers.find((c) =>
+    email ? c.email.toLowerCase() === email : digits(c.phone) === digits(newBooking.customerPhone)
+  );
   if (customer) {
     customer.totalBookings += 1;
     customer.totalSpent += newBooking.totalPrice;

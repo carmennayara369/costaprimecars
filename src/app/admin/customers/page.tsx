@@ -58,7 +58,11 @@ export default function CustomersAdminPage() {
   const today = new Date().toLocaleDateString('en-CA');
   const rentalsOf = (c: Customer) =>
     bookings
-      .filter((b) => b.customerEmail.toLowerCase() === c.email.toLowerCase())
+      .filter((b) =>
+        b.customerEmail && c.email
+          ? b.customerEmail.toLowerCase() === c.email.toLowerCase()
+          : !b.customerEmail && b.customerPhone.replace(/\D/g, '') === c.phone.replace(/\D/g, '')
+      )
       .sort((a, b) => b.pickupDate.localeCompare(a.pickupDate));
   const currentOf = (c: Customer) => rentalsOf(c).filter((b) => currentLabel(b, today));
   const sorted = [...filtered].sort((a, b) => a.name.localeCompare(b.name, 'fr'));
@@ -111,12 +115,14 @@ export default function CustomersAdminPage() {
               </div>
 
               <div className="mt-4 space-y-2 text-xs text-slate-600">
-                <div className="flex items-center gap-2">
+                {c.email && (
+                  <div className="flex items-center gap-2">
                   <Mail className="w-4 h-4 text-slate-400 shrink-0" />
                   <a href={`mailto:${c.email}`} className="hover:underline truncate">
                     {c.email}
                   </a>
                 </div>
+                )}
                 <div className="flex items-center gap-2">
                   <Phone className="w-4 h-4 text-slate-400 shrink-0" />
                   <a href={`tel:${c.phone}`} className="hover:underline font-bold text-slate-800">
@@ -261,21 +267,23 @@ export default function CustomersAdminPage() {
 
             <div className="mt-4 p-4 bg-slate-50 rounded-2xl text-xs text-slate-700 space-y-1">
               <p>Téléphone : <a href={`tel:${openCustomer.phone}`} className="font-bold hover:underline">{openCustomer.phone}</a></p>
-              <p>E-mail : <a href={`mailto:${openCustomer.email}`} className="font-bold hover:underline break-all">{openCustomer.email}</a></p>
+              {openCustomer.email && <p>E-mail : <a href={`mailto:${openCustomer.email}`} className="font-bold hover:underline break-all">{openCustomer.email}</a></p>}
               {openCustomer.licenseNumber && <p>Permis : <strong>{openCustomer.licenseNumber}</strong></p>}
               <p>{openCustomer.totalBookings} location(s) • {openCustomer.totalSpent} € au total</p>
             </div>
 
-            <div className="mt-3 grid grid-cols-3 gap-2 text-xs font-bold text-center">
+            <div className={`mt-3 grid ${openCustomer.email ? 'grid-cols-3' : 'grid-cols-2'} gap-2 text-xs font-bold text-center`}>
               <a href={whatsapp(openCustomer.phone)} target="_blank" rel="noopener noreferrer" className="py-2.5 rounded-xl bg-[#25D366]/15 text-[#25D366] hover:bg-[#25D366] hover:text-white flex items-center justify-center gap-1.5">
                 <MessageSquare className="w-3.5 h-3.5" /> WhatsApp
               </a>
               <a href={`tel:${openCustomer.phone}`} className="py-2.5 rounded-xl bg-slate-900 text-white flex items-center justify-center gap-1.5">
                 <Phone className="w-3.5 h-3.5" /> Appeler
               </a>
-              <a href={`mailto:${openCustomer.email}`} className="py-2.5 rounded-xl bg-slate-100 text-slate-800 hover:bg-slate-200 flex items-center justify-center gap-1.5">
-                <Mail className="w-3.5 h-3.5" /> E-mail
-              </a>
+              {openCustomer.email && (
+                <a href={`mailto:${openCustomer.email}`} className="py-2.5 rounded-xl bg-slate-100 text-slate-800 hover:bg-slate-200 flex items-center justify-center gap-1.5">
+                  <Mail className="w-3.5 h-3.5" /> E-mail
+                </a>
+              )}
             </div>
 
             <h4 className="mt-6 mb-2 text-xs font-bold uppercase text-slate-700">Ses réservations</h4>

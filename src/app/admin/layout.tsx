@@ -13,6 +13,7 @@ import {
   Euro,
   LogOut,
   KeyRound,
+  PlusCircle,
 } from 'lucide-react';
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
@@ -57,6 +58,20 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 Live
               </span>
             </div>
+          </div>
+
+          <div className="px-3 pt-3">
+            <Link
+              href="/admin/new"
+              aria-current={pathname === '/admin/new' ? 'page' : undefined}
+              className={`flex items-center justify-center gap-2 py-3 rounded-2xl text-sm font-black transition-all ${
+                pathname === '/admin/new'
+                  ? 'bg-gradient-to-r from-prime-400 to-prime-600 text-white shadow-lg shadow-prime-600/30'
+                  : 'bg-white text-dark-900 hover:bg-prime-50 hover:scale-[1.02]'
+              }`}
+            >
+              <PlusCircle className="w-5 h-5" /> Faire une réservation
+            </Link>
           </div>
 
           {/* Navigation Links */}

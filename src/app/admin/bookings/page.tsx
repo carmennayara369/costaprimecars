@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
 import { Booking } from '@/types';
 import BookingModal from '@/components/BookingModal';
 import {
@@ -15,6 +16,7 @@ import {
   Mail,
   Plane,
   Eye,
+  PlusCircle,
 } from 'lucide-react';
 
 export default function BookingsAdminPage() {
@@ -64,13 +66,21 @@ export default function BookingsAdminPage() {
   return (
     <div className="space-y-6 max-w-7xl">
       {/* Header */}
-      <div>
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div>
         <h1 className="text-3xl font-black text-slate-900 tracking-tight">
           Gestion des Réservations
         </h1>
         <p className="text-sm text-slate-500 mt-1">
           Suivez, confirmez ou modifiez les dossiers de location en temps réel.
         </p>
+        </div>
+        <Link
+          href="/admin/new"
+          className="flex items-center gap-1.5 bg-gradient-to-r from-prime-500 to-prime-600 text-white font-black px-5 py-3 rounded-xl text-xs uppercase tracking-wider shadow-md shadow-prime-600/30 hover:brightness-105 whitespace-nowrap"
+        >
+          <PlusCircle className="w-4 h-4" /> Créer une réservation
+        </Link>
       </div>
 
       {/* Filter and Search Bar */}

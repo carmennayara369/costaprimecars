@@ -200,7 +200,7 @@ ${c.sections.map(section).join('')}
 }
 
 /** Envoie les deux messages ; un échec n'annule jamais la réservation. */
-export async function sendBookingEmails(booking: Booking, vehicle: Vehicle, lang: Lang, extraKmPrice: number) {
+export async function sendBookingEmails(booking: Booking, vehicle: Vehicle, lang: Lang, extraKmPrice: number, notifyAdmin = true) {
   const host = env('SMTP_HOST');
   if (!host) {
     console.warn('E-mails non configurés (SMTP_HOST absent) :', booking.bookingNumber);
@@ -230,7 +230,7 @@ export async function sendBookingEmails(booking: Booking, vehicle: Vehicle, lang
 
   const [customer, admin] = await Promise.all([
     send(booking.customerEmail, adminAddress(), renderBookingEmail(booking, vehicle, lang, false, extraKmPrice)),
-    send(adminAddress(), booking.customerEmail, renderBookingEmail(booking, vehicle, 'fr', true, extraKmPrice)),
+    notifyAdmin ? send(adminAddress(), booking.customerEmail, renderBookingEmail(booking, vehicle, 'fr', true, extraKmPrice)) : false,
   ]);
   return { customer, admin };
 }
