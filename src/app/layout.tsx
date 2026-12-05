@@ -34,6 +34,13 @@ export async function generateMetadata(): Promise<Metadata> {
     ...META[await currentLang()],
     keywords:
       'rent a car malaga, location voiture malaga aéroport, alquiler coches malaga, location bateau benalmadena',
+    icons: {
+      icon: [
+        { url: '/favicon.ico', sizes: '48x48' },
+        { url: '/assets/icon.svg', type: 'image/svg+xml' },
+      ],
+      apple: '/assets/apple-touch-icon.png',
+    },
   };
 }
 

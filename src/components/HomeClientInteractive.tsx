@@ -63,8 +63,8 @@ export default function HomeClientInteractive({
                 <br />
                 {t("voitures", "coches", "in")}
                 <br />
-                Málaga | Marbella
-                <br />| Benalmádena
+                {t("Bruxelles", "Bruselas", "Brussels")} | Málaga
+                <br />| Marbella
               </h1>
 
               <div className="w-16 sm:w-20 h-1.5 bg-prime-500 rounded-full mt-4 mb-6" />
