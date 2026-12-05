@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Vehicle } from '@/types';
+import { Booking, Vehicle } from '@/types';
+import BookingModal from '@/components/BookingModal';
 import { Calendar as CalendarIcon, ChevronLeft, ChevronRight, Car, Anchor, Truck, MapPin, User, CheckCircle2, Sparkles } from 'lucide-react';
 
 interface TimelineItem {
@@ -23,6 +24,19 @@ export default function AdminCalendarPage() {
   const [timeline, setTimeline] = useState<TimelineItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [filterType, setFilterType] = useState<'all' | 'ultra_premium' | 'car' | 'van' | 'boat'>('all');
+
+  const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null);
+
+  const openBooking = async (id: string) => {
+    try {
+      const res = await fetch(`/api/bookings/${id}`);
+      const data = await res.json();
+      if (!data.success) throw new Error(data.error);
+      setSelectedBooking(data.booking);
+    } catch {
+      alert('Impossible d’ouvrir la réservation');
+    }
+  };
 
   // Générer les 14 prochains jours pour la vue planning
   const [baseDate, setBaseDate] = useState(() => new Date(new Date().toLocaleDateString('en-CA'))); // aujourd’hui, à l’heure locale
@@ -226,8 +240,10 @@ export default function AdminCalendarPage() {
                         className="p-1 border-r border-slate-100 text-center relative h-16 align-middle"
                       >
                         {booking ? (
-                          <div
-                            title={`Réservé : ${booking.customerName} (${booking.bookingNumber}) - ${booking.totalPrice}€`}
+                          <button
+                            type="button"
+                            onClick={() => openBooking(booking.id)}
+                            title={`Réservé : ${booking.customerName} (${booking.bookingNumber}) - ${booking.totalPrice}€ - Cliquez pour gérer`}
                             className={`w-full h-full rounded-xl flex flex-col justify-center items-center text-[10px] font-bold p-1 shadow-sm transition-transform hover:scale-105 cursor-pointer ${
                               vehicle.type === 'boat'
                                 ? 'bg-cyan-500 text-white'
@@ -240,7 +256,7 @@ export default function AdminCalendarPage() {
                             <span className="text-[8px] opacity-90 font-mono">
                               {booking.bookingNumber.split('-')[2]}
                             </span>
-                          </div>
+                          </button>
                         ) : (
                           <div className="w-full h-full flex items-center justify-center text-slate-200 hover:bg-emerald-50/40 rounded-xl transition-colors">
                             <span className="text-[10px] text-emerald-600/40 font-bold opacity-0 hover:opacity-100">
@@ -273,7 +289,19 @@ export default function AdminCalendarPage() {
           <span className="w-3.5 h-3.5 bg-slate-100 border rounded-md" />
           <span>Créneau Disponible</span>
         </div>
+        <span>Cliquez sur une réservation pour la gérer.</span>
       </div>
+
+      {selectedBooking && (
+        <BookingModal
+          booking={selectedBooking}
+          onClose={() => setSelectedBooking(null)}
+          onUpdated={(id, changes) => {
+            setSelectedBooking((prev) => (prev && prev.id === id ? { ...prev, ...changes } : prev));
+            fetchTimeline(); // une réservation annulée libère ses jours
+          }}
+        />
+      )}
     </div>
   );
 }
