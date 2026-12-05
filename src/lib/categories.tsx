@@ -9,7 +9,7 @@ const CategoriesContext = createContext<Categories>({
   boat: true,
   luxury: true,
   cabrio: true,
-  suv: true,
+  suv: true, brussels: false,
 });
 
 export function CategoriesProvider({ value, children }: { value: Categories; children: React.ReactNode }) {

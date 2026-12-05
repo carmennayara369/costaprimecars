@@ -63,6 +63,11 @@ export default function ShowcaseCard({
         }`}
       >
         <TransmissionBadge vehicle={vehicle} className="top-3 right-3" />
+        {vehicle.region === 'brussels' && (
+          <span className="absolute z-10 top-3 left-3 rounded-full bg-slate-900 text-white text-[10px] font-bold uppercase px-2 py-0.5">
+            {d('Bruxelles')}
+          </span>
+        )}
         <img
           src={vehicle.image}
           alt={d(vehicle.name)}

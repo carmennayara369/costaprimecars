@@ -25,7 +25,7 @@ export default function AdminCalendarPage() {
   const [filterType, setFilterType] = useState<'all' | 'ultra_premium' | 'car' | 'van' | 'boat'>('all');
 
   // Générer les 14 prochains jours pour la vue planning
-  const [baseDate, setBaseDate] = useState(new Date('2026-11-18'));
+  const [baseDate, setBaseDate] = useState(() => new Date(new Date().toLocaleDateString('en-CA'))); // aujourd’hui, à l’heure locale
 
   const daysToShow = Array.from({ length: 14 }, (_, i) => {
     const d = new Date(baseDate);

@@ -7,6 +7,7 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import TransmissionBadge from '@/components/TransmissionBadge';
 import PurchasePanel from '@/components/PurchasePanel';
+import { defaultLocationId, locationRegion, vehicleRegion } from '@/lib/regions';
 import RentalTerms from '@/components/RentalTerms';
 import { DEFAULT_EXTRA_KM_PRICE } from '@/lib/terms';
 import { Vehicle, InsuranceOption, SeasonConfig } from '@/types';
@@ -185,8 +186,13 @@ export default function BookingPage() {
     : grandTotal;
   const balanceLater = grandTotal - amountDueNow;
 
-  const pickupLocationObj = LOCATIONS.find((l) => l.id === pickupParam) || LOCATIONS[0];
-  const dropoffLocationObj = LOCATIONS.find((l) => l.id === dropoffParam) || LOCATIONS[0];
+  // Le lieu doit être dans la région du véhicule
+  const region = vehicleRegion(vehicle);
+  const locationFor = (id: string) =>
+    LOCATIONS.find((l) => l.id === id && locationRegion(l) === region) ||
+    LOCATIONS.find((l) => l.id === defaultLocationId(region))!;
+  const pickupLocationObj = locationFor(pickupParam);
+  const dropoffLocationObj = locationFor(dropoffParam);
 
   const toggleExtra = (extraId: string) => {
     if (selectedExtras.includes(extraId)) {
@@ -243,7 +249,7 @@ export default function BookingPage() {
 
       const data = await res.json();
       if (data.success && data.booking) {
-        setConfirmedBooking(data.booking);
+        setConfirmedBooking({ ...data.booking, emailSent: data.emailSent });
         window.scrollTo({ top: 0, behavior: 'smooth' });
       } else {
         alert(data.error || 'Erreur lors de la réservation');
@@ -274,8 +280,14 @@ export default function BookingPage() {
                 {t("Merci", "Gracias", "Thank you")} {confirmedBooking.customerName} !
               </h2>
               <p className="text-slate-600 mt-1">
-                {t("Votre réservation a été enregistrée avec succès. Un bon récapitulatif vous a été envoyé à", "Tu reserva se ha registrado correctamente. Te hemos enviado un resumen a", "Your booking has been registered. A summary has been sent to")}{' '}
-                <strong className="text-slate-900">{confirmedBooking.customerEmail}</strong>.
+                {confirmedBooking.emailSent ? (
+                  <>
+                    {t("Votre réservation a été enregistrée avec succès. Un récapitulatif vous a été envoyé à", "Tu reserva se ha registrado correctamente. Te hemos enviado un resumen a", "Your booking has been registered. A summary has been sent to")}{' '}
+                    <strong className="text-slate-900">{confirmedBooking.customerEmail}</strong>.
+                  </>
+                ) : (
+                  t("Votre réservation a été enregistrée avec succès. Notez votre numéro de dossier.", "Tu reserva se ha registrado correctamente. Anota tu número de reserva.", "Your booking has been registered. Please keep your booking reference.")
+                )}
               </p>
             </div>
 
@@ -628,7 +640,9 @@ export default function BookingPage() {
 
                 <div>
                   <label className="block text-xs font-bold text-slate-700 uppercase mb-1">
-                    {t("N° de Vol Arrivée Málaga (AGP)", "N.º de vuelo de llegada a Málaga (AGP)", "Arrival flight number at Malaga (AGP)")}
+                    {region === 'brussels'
+                      ? t("N° de vol d'arrivée à Bruxelles", "N.º de vuelo de llegada a Bruselas", "Arrival flight number at Brussels")
+                      : t("N° de Vol Arrivée Málaga (AGP)", "N.º de vuelo de llegada a Málaga (AGP)", "Arrival flight number at Malaga (AGP)")}
                   </label>
                   <input
                     type="text"

@@ -1,12 +1,12 @@
 'use client';
 
-import { isCabrio } from '@/lib/catalog';
-import { useCategories } from '@/lib/categories';
+import { categoriesOf, isCabrio } from '@/lib/catalog';
+import LocationOptions from './LocationOptions';
+import { locationRegion, regionOfLocationId, vehicleRegion } from '@/lib/regions';
 import { useI18n } from '@/lib/i18n';
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { SlidersHorizontal } from 'lucide-react';
-import { LOCATIONS } from '@/lib/data';
 import { getVehicleEffectiveRate } from '@/lib/pricing';
 import { SeasonConfig, Vehicle } from '@/types';
 import VehicleCard from './VehicleCard';
@@ -54,15 +54,18 @@ export default function ResultsList({
   seasonConfig: SeasonConfig;
   search: Search;
 }) {
-  const categories = useCategories();
-  const { t, d } = useI18n();
+  const { t } = useI18n();
+  // Seuls les véhicules de la région choisie, avec les catégories correspondantes
+  const region = regionOfLocationId(search.pickup);
+  const local = vehicles.filter((v) => vehicleRegion(v) === region);
+  const categories = categoriesOf(local);
   const router = useRouter();
   const [form, setForm] = useState(search);
   const [sameLocation, setSameLocation] = useState(search.pickup === search.dropoff);
   // Catégorie demandée par la recherche, si elle a des véhicules
   const [filter, setFilter] = useState<Filter>(() => {
     const asked = (['luxury', 'van', 'boat'] as const).find((f) => f === search.type);
-    return asked && vehicles.some((v) => matches(v, asked)) ? asked : 'all';
+    return asked && local.some((v) => matches(v, asked)) ? asked : 'all';
   });
   const [showMore, setShowMore] = useState(filter === 'van' || filter === 'boat');
 
@@ -84,7 +87,7 @@ export default function ResultsList({
   const rank = (v: Vehicle) =>
     v.type === 'boat' ? 3 : v.category === 'ultra_premium' ? 2 : v.type === 'van' ? 1 : 0;
   const price = (v: Vehicle) => getVehicleEffectiveRate(v, search.start, seasonConfig).dailyRate;
-  const results = vehicles
+  const results = local
     .filter((v) => matches(v, filter))
     .sort((a, b) => rank(a) - rank(b) || price(a) - price(b));
 
@@ -108,12 +111,16 @@ export default function ResultsList({
                 ? t("Lieu de prise en charge et de retour", "Lugar de recogida/devolución", "Pick-up and drop-off location")
                 : t("Lieu de prise en charge", "Lugar de recogida", "Pick-up location")}
             </span>
-            <select value={form.pickup} onChange={set('pickup')} className={fieldClass}>
-              {LOCATIONS.map((l) => (
-                <option key={l.id} value={l.id}>
-                  {d(l.name)}
-                </option>
-              ))}
+            <select
+              value={form.pickup}
+              onChange={(e) => {
+                const pickup = e.target.value;
+                const sameRegion = regionOfLocationId(pickup) === regionOfLocationId(form.dropoff);
+                setForm({ ...form, pickup, dropoff: sameRegion ? form.dropoff : pickup });
+              }}
+              className={fieldClass}
+            >
+              <LocationOptions />
             </select>
           </label>
 
@@ -174,11 +181,7 @@ export default function ResultsList({
               onChange={set('dropoff')}
               className={`${fieldClass} sm:max-w-sm`}
             >
-              {LOCATIONS.map((l) => (
-                <option key={l.id} value={l.id}>
-                  {d(l.name)}
-                </option>
-              ))}
+              <LocationOptions filter={(l) => locationRegion(l) === regionOfLocationId(form.pickup)} />
             </select>
           )}
         </div>

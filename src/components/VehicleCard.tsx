@@ -131,6 +131,11 @@ export default function VehicleCard({
       {/* Photo */}
       <div className="relative w-full max-w-xs mx-auto h-44 flex items-center justify-center">
         <TransmissionBadge vehicle={vehicle} className="top-0 right-0" />
+        {vehicle.region === 'brussels' && (
+          <span className="absolute z-10 top-0 left-0 rounded-full bg-slate-900 text-white text-[10px] font-bold uppercase px-2 py-0.5">
+            {d('Bruxelles')}
+          </span>
+        )}
         <img
           src={photos[photoIdx]}
           alt={d(vehicle.name)}

@@ -55,6 +55,7 @@ export default function FleetAdminPage() {
   const [newTransmission, setNewTransmission] = useState<'automatic' | 'manual'>('automatic');
   const [newFuel, setNewFuel] = useState<'petrol' | 'diesel' | 'hybrid' | 'electric'>('petrol');
   const [newRegNumber, setNewRegNumber] = useState('');
+  const [newRegion, setNewRegion] = useState<'costa' | 'brussels'>('costa');
 
   // Bateau
   const [newBoatLength, setNewBoatLength] = useState(6.5);
@@ -149,6 +150,22 @@ export default function FleetAdminPage() {
     }
   };
 
+  const handleRegionChange = async (id: string, region: 'costa' | 'brussels') => {
+    try {
+      const res = await fetch(`/api/vehicles/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ region }),
+      });
+      const data = await res.json();
+      if (data.success && data.vehicle) {
+        setVehicles((prev) => prev.map((v) => (v.id === id ? data.vehicle : v)));
+      }
+    } catch {
+      alert('Erreur modification du lieu');
+    }
+  };
+
   const handleDelete = async (id: string) => {
     if (!confirm('Confirmez-vous la suppression de ce véhicule du parc ?')) return;
     try {
@@ -192,6 +209,7 @@ export default function FleetAdminPage() {
         airConditioning: true,
         features: ['Climatisation', 'Bluetooth', 'Assistance 24/7'],
         status: 'available',
+        region: newRegion,
         registrationNumber: newRegNumber || 'ESP-NEW',
       };
 
@@ -533,6 +551,29 @@ export default function FleetAdminPage() {
                   </div>
                   )}
 
+                  <div>
+                    <span className="text-[10px] uppercase font-bold text-slate-400 block mb-1">
+                      Disponible à :
+                    </span>
+                    <div className="grid grid-cols-2 gap-1.5">
+                      {(['costa', 'brussels'] as const).map((value) => (
+                        <button
+                          key={value}
+                          type="button"
+                          aria-pressed={(vehicle.region ?? 'costa') === value}
+                          onClick={() => handleRegionChange(vehicle.id, value)}
+                          className={`py-1.5 rounded-xl text-xs font-bold border cursor-pointer ${
+                            (vehicle.region ?? 'costa') === value
+                              ? 'bg-prime-500 text-white border-prime-500'
+                              : 'bg-white text-slate-600 border-slate-200 hover:border-slate-400'
+                          }`}
+                        >
+                          {value === 'costa' ? 'Costa del Sol' : 'Bruxelles'}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
                   {!isBoat && (
                     <div>
                       <span className="text-[10px] uppercase font-bold text-slate-400 block mb-1">
@@ -710,6 +751,18 @@ export default function FleetAdminPage() {
                     className="w-full bg-slate-50 border rounded-xl p-2.5"
                   />
                 </div>
+              </div>
+
+              <div>
+                <label className="block text-slate-700 uppercase mb-1">Disponible à *</label>
+                <select
+                  value={newRegion}
+                  onChange={(e) => setNewRegion(e.target.value as 'costa' | 'brussels')}
+                  className="w-full bg-slate-50 border rounded-xl p-2.5 font-bold"
+                >
+                  <option value="costa">Costa del Sol</option>
+                  <option value="brussels">Bruxelles</option>
+                </select>
               </div>
 
               <div>

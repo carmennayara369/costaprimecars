@@ -49,6 +49,33 @@ export const LOCATIONS: RentalLocation[] = [
     address: 'Livraison directe à votre hôtel ou résidence',
     deliveryFee: 10,
   },
+  {
+    id: 'brussels-airport',
+    name: 'Aéroport de Bruxelles-Zaventem (BRU)',
+    city: 'Bruxelles',
+    type: 'airport',
+    address: 'Brussels Airport, Zaventem',
+    deliveryFee: 0,
+    region: 'brussels',
+  },
+  {
+    id: 'brussels-midi',
+    name: 'Bruxelles-Midi (gare)',
+    city: 'Bruxelles',
+    type: 'office',
+    address: 'Gare de Bruxelles-Midi',
+    deliveryFee: 0,
+    region: 'brussels',
+  },
+  {
+    id: 'brussels-center',
+    name: 'Bruxelles centre (livraison)',
+    city: 'Bruxelles',
+    type: 'hotel',
+    address: 'Livraison à votre adresse ou à votre hôtel',
+    deliveryFee: 0,
+    region: 'brussels',
+  },
 ];
 
 export const INITIAL_VEHICLES: Vehicle[] = [

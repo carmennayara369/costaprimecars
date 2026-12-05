@@ -7,6 +7,7 @@ export interface Categories {
   luxury: boolean;
   cabrio: boolean;
   suv: boolean;
+  brussels: boolean;
 }
 
 /** Véhicules montrés au public : ceux masqués restent dans le back-office. */
@@ -24,5 +25,6 @@ export function categoriesOf(vehicles: Vehicle[]): Categories {
     luxury: list.some((v) => v.category === 'ultra_premium'),
     cabrio: list.some(isCabrio),
     suv: list.some((v) => v.category === 'suv'),
+    brussels: list.some((v) => v.region === 'brussels'),
   };
 }

@@ -3,7 +3,8 @@
 import { useCategories } from '@/lib/categories';
 import { useI18n } from '@/lib/i18n';
 import React, { useRef, useState } from 'react';
-import { LOCATIONS } from '@/lib/data';
+import LocationOptions from './LocationOptions';
+import { locationRegion, regionOfLocationId } from '@/lib/regions';
 import { VehicleType } from '@/types';
 
 /** Types de véhicules, plus la collection Ultra Premium (voitures). */
@@ -104,12 +105,17 @@ export default function BookingSearchWidget({ onSearch }: SearchWidgetProps) {
                 ? t("Lieu de prise en charge et de retour", "Lugar de recogida/devolución", "Pick-up and drop-off location")
                 : t("Lieu de prise en charge", "Lugar de recogida", "Pick-up location")}
             </span>
-            <select value={pickupLocation} onChange={(e) => setPickupLocation(e.target.value)} className={fieldClass}>
-              {LOCATIONS.filter((l) => (activeType === 'boat' ? l.type === 'port' : true)).map((loc) => (
-                <option key={loc.id} value={loc.id}>
-                  {d(loc.name)}
-                </option>
-              ))}
+            <select
+              value={pickupLocation}
+              onChange={(e) => {
+                const next = e.target.value;
+                setPickupLocation(next);
+                // Pas de retour d'une région à l'autre
+                if (regionOfLocationId(next) !== regionOfLocationId(dropoffLocation)) setDropoffLocation(next);
+              }}
+              className={fieldClass}
+            >
+              <LocationOptions filter={(l) => activeType !== 'boat' || l.type === 'port'} />
             </select>
           </label>
 
@@ -168,11 +174,9 @@ export default function BookingSearchWidget({ onSearch }: SearchWidgetProps) {
               onChange={(e) => setDropoffLocation(e.target.value)}
               className={`${fieldClass} sm:!w-auto sm:min-w-72`}
             >
-              {LOCATIONS.filter((l) => l.type !== 'port').map((loc) => (
-                <option key={loc.id} value={loc.id}>
-                  {d(loc.name)}
-                </option>
-              ))}
+              <LocationOptions
+                filter={(l) => l.type !== 'port' && locationRegion(l) === regionOfLocationId(pickupLocation)}
+              />
             </select>
           )}
         </div>

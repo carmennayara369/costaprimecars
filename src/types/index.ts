@@ -1,5 +1,8 @@
 export type VehicleType = 'car' | 'van' | 'boat';
 
+/** Zone où le véhicule est proposé. */
+export type Region = 'costa' | 'brussels';
+
 export type VehicleCategory = 
   | 'economy' 
   | 'compact' 
@@ -69,6 +72,7 @@ export interface Vehicle {
   features: string[];
   status: 'available' | 'rented' | 'maintenance' | 'hidden';
   registrationNumber?: string;
+  region?: Region; // absent : Costa del Sol
   // Vente du véhicule (onglet « Acheter » de la fiche)
   forSale?: boolean;
   salePrice?: number;
@@ -181,6 +185,7 @@ export interface Customer {
 }
 
 export interface RentalLocation {
+  region?: Region;
   id: string;
   name: string;
   city: string;

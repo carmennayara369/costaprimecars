@@ -205,4 +205,9 @@ export const DATA_TEXTS: Record<string, [string, string]> = {
   "Apéritif à bord": ["Aperitivo a bordo", "Drinks on board"],
   "Cuisine équipée": ["Cocina equipada", "Fitted galley"],
   "Salle d’eau avec douche": ["Baño con ducha", "Bathroom with shower"],
+  "Aéroport de Bruxelles-Zaventem (BRU)": ["Aeropuerto de Bruselas-Zaventem (BRU)", "Brussels Airport Zaventem (BRU)"],
+  "Bruxelles-Midi (gare)": ["Estación de Bruselas-Midi", "Brussels-Midi station"],
+  "Bruxelles centre (livraison)": ["Bruselas centro (entrega)", "Brussels city centre (delivery)"],
+  "Bruxelles": ["Bruselas", "Brussels"],
+  "Costa del Sol": ["Costa del Sol", "Costa del Sol"],
 };
