@@ -37,7 +37,11 @@ export default function ShowcaseCard({
   const isCharter = isCharterVehicle(vehicle);
   // Photos d'ambiance (luxe, bateau) recadrées ; photos studio affichées entières
   const isFullPhoto =
-    vehicle.image.startsWith('/assets/ultra-premium/') || vehicle.image.startsWith('/assets/boats/');
+    vehicle.image.startsWith('/assets/ultra-premium/') ||
+    vehicle.image.startsWith('/assets/boats/') ||
+    vehicle.image.startsWith('/assets/uploads/'); // photos envoyées depuis l'administration
+  // Photos verticales : la voiture est vers le milieu-bas de l'image
+  const photoPosition = vehicle.image.startsWith('/assets/uploads/') ? ' object-[50%_58%]' : '';
 
   // Remise en ligne de 15 % appliquée par défaut, comme sur la fiche
   const price = isCharter
@@ -73,7 +77,7 @@ export default function ShowcaseCard({
           alt={d(vehicle.name)}
           loading="lazy"
           className={`w-full h-full transition-transform duration-700 ease-out group-hover:scale-[1.04] ${
-            isFullPhoto ? 'object-cover' : 'object-contain'
+            isFullPhoto ? `object-cover${photoPosition}` : 'object-contain'
           }`}
         />
       </div>

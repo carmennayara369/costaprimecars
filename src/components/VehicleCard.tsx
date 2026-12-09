@@ -65,7 +65,11 @@ export default function VehicleCard({
   const isBoat = vehicle.type === 'boat';
   // Photos d'ambiance (luxe, bateau) recadrées ; photos studio affichées entières
   const isFullPhoto =
-    vehicle.image.startsWith('/assets/ultra-premium/') || vehicle.image.startsWith('/assets/boats/');
+    vehicle.image.startsWith('/assets/ultra-premium/') ||
+    vehicle.image.startsWith('/assets/boats/') ||
+    vehicle.image.startsWith('/assets/uploads/'); // photos envoyées depuis l'administration
+  // Photos verticales : la voiture est vers le milieu-bas de l'image
+  const photoPosition = vehicle.image.startsWith('/assets/uploads/') ? ' object-[50%_58%]' : '';
 
   const fuelLabel =
     vehicle.fuel === 'diesel'
@@ -140,7 +144,7 @@ export default function VehicleCard({
           src={photos[photoIdx]}
           alt={d(vehicle.name)}
           loading="lazy"
-          className={isFullPhoto ? 'w-full h-full object-cover rounded-xl' : 'max-h-full max-w-full object-contain'}
+          className={isFullPhoto ? `w-full h-full object-cover rounded-xl${photoPosition}` : 'max-h-full max-w-full object-contain'}
         />
         {photos.length > 1 &&
           ([

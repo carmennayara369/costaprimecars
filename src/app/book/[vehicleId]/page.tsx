@@ -779,6 +779,8 @@ export default function BookingPage() {
                       ? 'object-contain bg-white border border-slate-100 p-2'
                       : /layout|-portrait/.test(vehicle.gallery?.[activePhotoIdx] ?? '')
                       ? 'object-contain bg-slate-100'
+                      : (vehicle.gallery?.[activePhotoIdx] ?? vehicle.image).startsWith('/assets/uploads/')
+                      ? 'object-cover object-[50%_58%]'
                       : 'object-cover'
                   }`}
                 />
