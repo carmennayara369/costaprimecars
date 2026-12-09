@@ -45,6 +45,8 @@ export const DATA_TEXTS: Record<string, [string, string]> = {
   "Capote électrique découvrable • Couleur Bleu marine": ["Capota eléctrica • Color azul marino", "Electric soft top • Navy blue"],
   "Boîte Manuelle • Motorisation Essence": ["Cambio manual • Gasolina", "Manual • Petrol"],
   "250 km/jour inclus & Assurance tous risques dispo": ["250 km/día incluidos y seguro a todo riesgo disponible", "250 km/day included, full insurance available"],
+  "Livraison VIP Aéroport de Bruxelles-Zaventem ou Bruxelles centre": ["Entrega VIP en el Aeropuerto de Bruselas-Zaventem o en el centro de Bruselas", "VIP delivery at Brussels-Zaventem Airport or Brussels city centre"],
+  "250 km par jour inclus": ["250 km al día incluidos", "250 km per day included"],
   "Livraison VIP Aéroport de Málaga (AGP) & Benalmádena": ["Entrega VIP en el Aeropuerto de Málaga (AGP) y Benalmádena", "VIP delivery at Malaga Airport (AGP) and Benalmádena"],
   "Toit ouvrant toile cabriolet • Couleur Noire": ["Techo de lona descapotable • Color negro", "Folding canvas roof • Black"],
   "Boîte Automatique • Hybride Essence économique": ["Automático • Híbrido de bajo consumo", "Automatic • Economical petrol hybrid"],

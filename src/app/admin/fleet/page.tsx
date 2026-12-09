@@ -4,6 +4,8 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import TransmissionBadge from '@/components/TransmissionBadge';
 import SaleEditor from '@/components/SaleEditor';
+import PhotoUploader from '@/components/PhotoUploader';
+import VehiclePhotos from '@/components/VehiclePhotos';
 import { Vehicle, VehicleType } from '@/types';
 import { buildDefaultSeasonalRates, getVehicleSeasonalRates } from '@/lib/pricing';
 import {
@@ -18,6 +20,7 @@ import {
   Euro,
   Check,
   Pencil,
+  Images,
 } from 'lucide-react';
 
 export default function FleetAdminPage() {
@@ -49,9 +52,9 @@ export default function FleetAdminPage() {
   const [newSeats, setNewSeats] = useState(5);
   const [newHorsePower, setNewHorsePower] = useState<number | ''>('');
   const [newColorLabel, setNewColorLabel] = useState('');
-  const [newImage, setNewImage] = useState(
-    'https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=1200&q=80'
-  );
+  const [newImage, setNewImage] = useState('');
+  const [newPhotos, setNewPhotos] = useState<string[]>([]);
+  const [photosOf, setPhotosOf] = useState<string | null>(null);
   const [newTransmission, setNewTransmission] = useState<'automatic' | 'manual'>('automatic');
   const [newFuel, setNewFuel] = useState<'petrol' | 'diesel' | 'hybrid' | 'electric'>('petrol');
   const [newRegNumber, setNewRegNumber] = useState('');
@@ -205,7 +208,8 @@ export default function FleetAdminPage() {
         seasonalPrices,
         deposit: Number(newDeposit),
         seats: Number(newSeats),
-        image: newImage,
+        image: newPhotos[0] ?? newImage,
+        ...(newPhotos.length > 0 && { gallery: newPhotos }),
         airConditioning: true,
         features: ['Climatisation', 'Bluetooth', 'Assistance 24/7'],
         status: 'available',
@@ -241,6 +245,8 @@ export default function FleetAdminPage() {
         setNewModel('');
         setNewHorsePower('');
         setNewColorLabel('');
+        setNewPhotos([]);
+        setNewImage('');
       }
     } catch {
       alert('Erreur création véhicule');
@@ -643,6 +649,15 @@ export default function FleetAdminPage() {
                 </a>
 
                 <button
+                  type="button"
+                  onClick={() => setPhotosOf(vehicle.id)}
+                  className="text-slate-600 hover:text-prime-600 font-semibold flex items-center gap-1 cursor-pointer"
+                >
+                  <Images className="w-3.5 h-3.5" />
+                  <span>Photos</span>
+                </button>
+
+                <button
                   onClick={() => handleDelete(vehicle.id)}
                   className="text-rose-600 hover:text-rose-700 font-bold p-1 flex items-center gap-1 hover:bg-rose-50 rounded cursor-pointer"
                 >
@@ -951,16 +966,35 @@ export default function FleetAdminPage() {
               )}
 
               <div>
-                <label className="block text-slate-700 uppercase mb-1">
-                  Chemin ou URL Image (Photo HD) *
-                </label>
+                <label className="block text-slate-700 uppercase mb-1">Photos du véhicule *</label>
+                {newPhotos.length > 0 && (
+                  <div className="grid grid-cols-3 gap-2 mb-2">
+                    {newPhotos.map((photo, i) => (
+                      <div key={photo} className="relative rounded-xl overflow-hidden border border-slate-200">
+                        <img src={photo} alt="" className="w-full h-20 object-cover" />
+                        {i === 0 && (
+                          <span className="absolute left-1 top-1 bg-prime-500 text-white text-[10px] font-bold px-1.5 rounded">Principale</span>
+                        )}
+                        <button
+                          type="button"
+                          aria-label="Retirer la photo"
+                          onClick={() => setNewPhotos(newPhotos.filter((p) => p !== photo))}
+                          className="absolute right-1 top-1 bg-white/90 rounded-full p-0.5 text-rose-600 cursor-pointer"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                <PhotoUploader onUploaded={(urls) => setNewPhotos([...newPhotos, ...urls])} label="Choisir des photos sur l’ordinateur ou le téléphone" />
                 <input
                   type="text"
-                  required
+                  required={newPhotos.length === 0}
                   value={newImage}
                   onChange={(e) => setNewImage(e.target.value)}
-                  placeholder="/assets/ultra-premium/... ou https://..."
-                  className="w-full bg-slate-50 border rounded-xl p-2.5 text-xs font-mono"
+                  placeholder="ou collez l’adresse d’une image (https://...)"
+                  className="mt-2 w-full bg-slate-50 border rounded-xl p-2.5 text-xs font-mono"
                 />
               </div>
 
@@ -982,6 +1016,14 @@ export default function FleetAdminPage() {
             </form>
           </div>
         </div>
+      )}
+
+      {photosOf && vehicles.find((v) => v.id === photosOf) && (
+        <VehiclePhotos
+          vehicle={vehicles.find((v) => v.id === photosOf)!}
+          onChange={(updated) => setVehicles((prev) => prev.map((v) => (v.id === updated.id ? updated : v)))}
+          onClose={() => setPhotosOf(null)}
+        />
       )}
     </div>
   );
